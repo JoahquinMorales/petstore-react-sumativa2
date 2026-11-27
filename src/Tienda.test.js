@@ -1,160 +1,567 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import App from './App';
+import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import axios from 'axios';
 import Header from './components/Header';
 import Producto from './components/Producto';
-import Catalogo from './components/Catalogo';
-import Contacto from './components/Contacto';
+import RutaProtegida from './components/RutaProtegida';
+import CatalogoPage from './pages/CatalogoPage';
+import DetalleProductoPage from './pages/DetalleProductoPage';
+import CarritoPage from './pages/CarritoPage';
+import ContactoPage from './pages/ContactoPage';
+import LoginPage from './pages/LoginPage';
+import AdminPage from './pages/AdminPage';
+import { AppContent } from './App';
+import { attachAuthToken } from './services/api';
 import { listaProductos } from './data/productos';
 
-describe('Suite de Pruebas Unitarias - PetStore', () => {
+// Mock global de Axios para evitar llamadas reales al backend Spring Boot
+jest.mock('axios', () => {
+    const mockAxios = {
+        get: jest.fn(),
+        post: jest.fn(),
+        put: jest.fn(),
+        delete: jest.fn(),
+        interceptors: {
+            request: { use: jest.fn() },
+            response: { use: jest.fn() },
+        },
+    };
+    mockAxios.create = jest.fn(() => mockAxios);
+    return mockAxios;
+});
 
-    it('1. Renderiza el título principal del Header', () => {
-        render(<Header carritoCount={0} />);
-        expect(screen.getByText('PetStore 🐾')).toBeTruthy();
+const renderConRouter = (ui, { initialEntries = ['/'] } = {}) => {
+    return render(
+        <MemoryRouter
+            initialEntries={initialEntries}
+            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
+            {ui}
+        </MemoryRouter>
+    );
+};
+
+describe('Suite de Pruebas Unitarias - PetStore SPA (Jest + RTL)', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        localStorage.clear();
     });
 
-    it('2. Muestra la cantidad correcta de productos en el carrito', () => {
-        render(<Header carritoCount={5} />);
-        expect(screen.getByText('🛒 Carrito (5)')).toBeTruthy();
+    // --- HEADER Y NAVEGACIÓN ---
+
+    test('1. Renderiza el título del Header y los enlaces SPA de navegación', () => {
+        renderConRouter(<Header carritoCount={0} />);
+
+        expect(screen.getByText('PetStore 🐾')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Catálogo' })).toHaveAttribute('href', '/');
+        expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contacto');
+        expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+        expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
     });
 
-    it('3. Renderiza el nombre del producto en la tarjeta', () => {
+    test('2. Muestra la cantidad correcta de productos en el enlace del carrito', () => {
+        renderConRouter(<Header carritoCount={5} />);
+
+        const enlaceCarrito = screen.getByRole('link', { name: '🛒 Carrito (5)' });
+        expect(enlaceCarrito).toBeInTheDocument();
+        expect(enlaceCarrito).toHaveAttribute('href', '/carrito');
+    });
+
+    test('3. Muestra el usuario autenticado y ejecuta onLogout al cerrar sesión', () => {
+        const mockLogout = jest.fn();
+        renderConRouter(
+            <Header
+                carritoCount={2}
+                usuario={{ nombre: 'Admin PetStore', email: 'admin@petstore.cl' }}
+                onLogout={mockLogout}
+            />
+        );
+
+        expect(screen.getByText('Admin PetStore')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+        expect(mockLogout).toHaveBeenCalledTimes(1);
+    });
+
+    // --- PRODUCTO Y CATÁLOGO ---
+
+    test('4. Renderiza nombre, precio formateado, imagen y enlace de detalle en Producto', () => {
         const productoMock = listaProductos[0];
-        render(<Producto producto={productoMock} onAgregarAlCarrito={() => {}} />);
-        expect(screen.getByText('Arena para gatos')).toBeTruthy();
+        renderConRouter(<Producto producto={productoMock} onAgregarAlCarrito={jest.fn()} />);
+
+        expect(screen.getByText('Arena para gatos')).toBeInTheDocument();
+        expect(screen.getByText('$10.000')).toBeInTheDocument();
+        const img = screen.getByAltText('Arena para gatos');
+        expect(img).toHaveAttribute('src', '/assets/arena_gatos.png');
+        expect(screen.getByRole('link', { name: 'Ver detalle' })).toHaveAttribute('href', '/producto/1');
     });
 
-    it('4. Formatea el precio del producto correctamente', () => {
-        const productoMock = { id: 99, nombre: 'Test', precio: 1500, imagen: '' };
-        const { container } = render(<Producto producto={productoMock} onAgregarAlCarrito={() => {}} />);
-        expect(container.textContent).toContain('$1.500');
+    test('5. Ejecuta el callback al hacer clic en "Agregar al carrito" en Producto', () => {
+        const mockAgregar = jest.fn();
+        const productoMock = listaProductos[1];
+        renderConRouter(<Producto producto={productoMock} onAgregarAlCarrito={mockAgregar} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+        expect(mockAgregar).toHaveBeenCalledTimes(1);
+        expect(mockAgregar).toHaveBeenCalledWith(productoMock);
     });
 
-    it('5. Ejecuta el callback al hacer clic en "Agregar al carrito"', () => {
-        const mockFn = jasmine.createSpy('onAgregarAlCarrito');
-        const productoMock = listaProductos[0];
-        render(<Producto producto={productoMock} onAgregarAlCarrito={mockFn} />);
-        
-        fireEvent.click(screen.getByText('Agregar al carrito'));
-        
-        expect(mockFn).toHaveBeenCalledTimes(1);
-        expect(mockFn).toHaveBeenCalledWith(productoMock);
+    test('6. CatalogoPage carga productos desde Axios y usa grilla responsiva col-12/md-6/lg-4', async () => {
+        const productosBackend = [
+            { id: 10, nombre: 'Rascador Ecológico', precio: 25000, imagen: '/assets/arena_gatos.png' },
+            { id: 11, nombre: 'Collar Biodegradable', precio: 8990, imagen: '/assets/cama_perros1.png' },
+        ];
+        axios.get.mockResolvedValueOnce({ data: productosBackend });
+
+        const { container } = renderConRouter(<CatalogoPage onAgregarAlCarrito={jest.fn()} />);
+
+        expect(await screen.findByText('Rascador Ecológico')).toBeInTheDocument();
+        expect(screen.getByText('Collar Biodegradable')).toBeInTheDocument();
+        expect(axios.get).toHaveBeenCalledWith('/productos');
+
+        const cols = container.querySelectorAll('.col-lg-4.col-md-6.col-12');
+        expect(cols.length).toBe(2);
     });
 
-    it('6. Actualiza el valor del campo Nombre al escribir', () => {
-        const { container } = render(<Contacto />);
-        const inputNombre = container.querySelector('input[type="text"]');
+    test('7. CatalogoPage utiliza fallback de productos locales si Axios falla', async () => {
+        axios.get.mockRejectedValueOnce(new Error('Network Error'));
+
+        renderConRouter(<CatalogoPage onAgregarAlCarrito={jest.fn()} />);
+
+        expect(await screen.findByText(listaProductos[0].nombre)).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Agregar al carrito' }).length).toBe(
+            listaProductos.length
+        );
+    });
+
+    // --- DETALLE DE PRODUCTO (/producto/:id) ---
+
+    test('8. DetalleProductoPage obtiene el ID desde useParams y permite agregar al carrito', async () => {
+        const mockAgregar = jest.fn();
+        const productoDetalle = {
+            id: 3,
+            nombre: 'Cama para perros',
+            precio: 15000,
+            imagen: '/assets/cama_perros1.png',
+            categoria: 'Perros',
+            descripcion: 'Cama ergonómica lavable',
+            stock: 10,
+        };
+        axios.get.mockResolvedValueOnce({ data: productoDetalle });
+
+        renderConRouter(
+            <Routes>
+                <Route
+                    path="/producto/:id"
+                    element={<DetalleProductoPage onAgregarAlCarrito={mockAgregar} />}
+                />
+            </Routes>,
+            { initialEntries: ['/producto/3'] }
+        );
+
+        expect(await screen.findByText('Cama para perros')).toBeInTheDocument();
+        expect(screen.getByText('Cama ergonómica lavable')).toBeInTheDocument();
+        expect(axios.get).toHaveBeenCalledWith('/productos/3');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Agregar al carrito' }));
+        expect(mockAgregar).toHaveBeenCalledWith(productoDetalle);
+    });
+
+    test('9. DetalleProductoPage muestra mensaje cuando el producto no existe', async () => {
+        axios.get.mockRejectedValueOnce(new Error('404 Not Found'));
+
+        renderConRouter(
+            <Routes>
+                <Route
+                    path="/producto/:id"
+                    element={<DetalleProductoPage onAgregarAlCarrito={jest.fn()} />}
+                />
+            </Routes>,
+            { initialEntries: ['/producto/9999'] }
+        );
+
+        expect(await screen.findByText('Producto no encontrado')).toBeInTheDocument();
+    });
+
+    // --- CARRITO DE COMPRAS (/carrito) ---
+
+    test('10. CarritoPage muestra mensaje amigable cuando el carrito está vacío', () => {
+        renderConRouter(
+            <CarritoPage
+                carrito={[]}
+                onEliminarDelCarrito={jest.fn()}
+                onVaciarCarrito={jest.fn()}
+            />
+        );
+
+        expect(screen.getByText('Tu carrito está vacío')).toBeInTheDocument();
+        expect(screen.getByRole('link', { name: 'Ver catálogo' })).toHaveAttribute('href', '/');
+    });
+
+    test('11. CarritoPage calcula subtotal y total en tiempo real con cantidades', () => {
+        const items = [
+            { id: 1, nombre: 'Arena para gatos', precio: 10000, cantidad: 2, imagen: '/assets/arena_gatos.png' },
+            { id: 3, nombre: 'Cama para perros', precio: 15000, cantidad: 1, imagen: '/assets/cama_perros1.png' },
+        ];
+
+        renderConRouter(
+            <CarritoPage
+                carrito={items}
+                onEliminarDelCarrito={jest.fn()}
+                onVaciarCarrito={jest.fn()}
+            />
+        );
+
+        expect(screen.getByText('Arena para gatos')).toBeInTheDocument();
+        expect(screen.getByText('Cama para perros')).toBeInTheDocument();
+        expect(screen.getByTestId('carrito-subtotal')).toHaveTextContent('$35.000');
+        expect(screen.getByTestId('carrito-total')).toHaveTextContent('$35.000');
+    });
+
+    test('12. CarritoPage ejecuta onEliminarDelCarrito al presionar Eliminar', () => {
+        const mockEliminar = jest.fn();
+        const items = [
+            { id: 1, nombre: 'Arena para gatos', precio: 10000, cantidad: 1 },
+            { id: 2, nombre: 'Comida para gatos', precio: 35000, cantidad: 1 },
+        ];
+
+        renderConRouter(
+            <CarritoPage
+                carrito={items}
+                onEliminarDelCarrito={mockEliminar}
+                onVaciarCarrito={jest.fn()}
+            />
+        );
+
+        const botonesEliminar = screen.getAllByRole('button', { name: 'Eliminar' });
+        fireEvent.click(botonesEliminar[0]);
+
+        expect(mockEliminar).toHaveBeenCalledTimes(1);
+        expect(mockEliminar).toHaveBeenCalledWith(1);
+    });
+
+    test('13. CarritoPage finaliza la compra mostrando alerta de éxito y vaciando el carrito', () => {
+        const mockVaciar = jest.fn();
+        const items = [{ id: 1, nombre: 'Arena para gatos', precio: 10000, cantidad: 1 }];
+
+        renderConRouter(
+            <CarritoPage
+                carrito={items}
+                onEliminarDelCarrito={jest.fn()}
+                onVaciarCarrito={mockVaciar}
+            />
+        );
+
+        fireEvent.click(screen.getByRole('button', { name: 'Finalizar compra' }));
+
+        expect(mockVaciar).toHaveBeenCalledTimes(1);
+        expect(
+            screen.getByText('¡Compra finalizada con éxito! Gracias por preferir PetStore.')
+        ).toBeInTheDocument();
+    });
+
+    test('14. App mantiene el estado del carrito al navegar hacia /carrito y permite eliminar ítems', async () => {
+        axios.get.mockResolvedValueOnce({ data: listaProductos });
+
+        renderConRouter(<AppContent />, { initialEntries: ['/'] });
+
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+        expect(screen.getByText('🛒 Carrito (0)')).toBeInTheDocument();
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Agregar al carrito' })[0]);
+        expect(screen.getByText('🛒 Carrito (1)')).toBeInTheDocument();
+
+        // Navega a /carrito usando el Link del Header sin perder el estado
+        fireEvent.click(screen.getByRole('link', { name: '🛒 Carrito (1)' }));
+        expect(screen.getByText('🛒 Tu Carrito de Compras')).toBeInTheDocument();
+        expect(screen.getByTestId('carrito-total')).toHaveTextContent('$10.000');
+
+        // Elimina el ítem del carrito
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+        expect(screen.getByText('🛒 Carrito (0)')).toBeInTheDocument();
+        expect(screen.getByText('Tu carrito está vacío')).toBeInTheDocument();
+    });
+
+    // --- FORMULARIO DE CONTACTO (/contacto) ---
+
+    test('15. ContactoPage asocia labels con inputs, incluye autoComplete/placeholder y actualiza estados', () => {
+        renderConRouter(<ContactoPage />);
+
+        const inputNombre = screen.getByLabelText('Nombre completo');
+        const inputEmail = screen.getByLabelText('Correo electrónico');
+        const inputMensaje = screen.getByLabelText('Mensaje');
+
+        expect(inputNombre).toHaveAttribute('autocomplete', 'name');
+        expect(inputNombre).toHaveAttribute('placeholder');
+        expect(inputEmail).toHaveAttribute('autocomplete', 'email');
+        expect(inputEmail).toHaveAttribute('placeholder');
+        expect(inputMensaje).toHaveAttribute('placeholder');
+
         fireEvent.change(inputNombre, { target: { value: 'Charlie' } });
-        expect(inputNombre.value).toBe('Charlie');
-    });
-
-    it('7. Actualiza el valor del campo Email al escribir', () => {
-        const { container } = render(<Contacto />);
-        const inputEmail = container.querySelector('input[type="email"]');
         fireEvent.change(inputEmail, { target: { value: 'charlie@duoc.cl' } });
-        expect(inputEmail.value).toBe('charlie@duoc.cl');
+        fireEvent.change(inputMensaje, { target: { value: 'Consulta sobre despacho' } });
+
+        expect(inputNombre).toHaveValue('Charlie');
+        expect(inputEmail).toHaveValue('charlie@duoc.cl');
+        expect(inputMensaje).toHaveValue('Consulta sobre despacho');
     });
 
-    it('8. Muestra mensaje de error si los campos vacíos son enviados', () => {
-        render(<Contacto />);
-        fireEvent.click(screen.getByText('Enviar Mensaje'));
-        expect(screen.getAllByText('El campo no puede estar vacío.').length).toBe(2);
+    test('16. ContactoPage muestra mensajes de error si se envía vacío', () => {
+        renderConRouter(<ContactoPage />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Enviar Mensaje' }));
+
+        expect(screen.getAllByText('El campo no puede estar vacío.').length).toBe(3);
     });
 
+    test('17. ContactoPage valida formato de correo y longitud máxima de nombre', () => {
+        renderConRouter(<ContactoPage />);
 
-    it('9. Muestra mensaje de error si el formato del correo no es válido', async () => {
-        const { container } = render(<Contacto />);
-        const inputEmail = container.querySelector('input[type="email"]');
-        fireEvent.change(inputEmail, { target: { value: 'correo-invalido' } });
-        
-        fireEvent.click(screen.getByText('Enviar Mensaje'));
-        
-        await waitFor(() => {
-            // Verificamos que el input tenga la clase de error de Bootstrap o que el feedback exista
-            const feedback = container.querySelector('.invalid-feedback');
-            expect(inputEmail.classList.contains('is-invalid') || feedback).toBeTruthy();
+        fireEvent.change(screen.getByLabelText('Nombre completo'), {
+            target: { value: 'a'.repeat(101) },
         });
-    });
-    
-    it('10. Muestra mensaje de éxito al enviar un formulario válido', () => {
-        const { container } = render(<Contacto />);
-        const inputNombre = container.querySelector('input[type="text"]');
-        const inputEmail = container.querySelector('input[type="email"]');
-        const inputMensaje = container.querySelector('textarea');
-        
-        fireEvent.change(inputNombre, { target: { value: 'Ignacio' } });
-        fireEvent.change(inputEmail, { target: { value: 'igna@gmail.com' } });
-        fireEvent.change(inputMensaje, { target: { value: 'Consulta por arena' } });
-        
-        fireEvent.click(screen.getByText('Enviar Mensaje'));
-        
-        expect(screen.getByText('Mensaje enviado correctamente.')).toBeTruthy();
-    });
+        fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+            target: { value: 'correo-invalido' },
+        });
+        fireEvent.change(screen.getByLabelText('Mensaje'), {
+            target: { value: 'Hola' },
+        });
 
-    it('11. Verifica los enlaces del Header hacia sus respectivas secciones', () => {
-        render(<Header carritoCount={0} />);
-        expect(screen.getByText('Productos').getAttribute('href')).toBe('#productos');
-        expect(screen.getByText('Contacto').getAttribute('href')).toBe('#contacto');
+        fireEvent.click(screen.getByRole('button', { name: 'Enviar Mensaje' }));
+
+        expect(
+            screen.getByText('Ingresa un nombre de máximo 100 caracteres.')
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('Ingresa un correo electrónico válido.')
+        ).toBeInTheDocument();
     });
 
-    it('12. Asigna los atributos alt y src en la imagen del producto', () => {
-        const productoMock = { id: 98, nombre: 'Producto Mock', precio: 2000, imagen: '/mock.png' };
-        const { container } = render(<Producto producto={productoMock} onAgregarAlCarrito={() => {}} />);
-        const img = container.querySelector('img');
-        expect(img.getAttribute('alt')).toBe('Producto Mock');
-        expect(img.getAttribute('src')).toBe('/mock.png');
-    });
+    test('18. ContactoPage muestra alerta de éxito y limpia los campos al enviar datos válidos', () => {
+        renderConRouter(<ContactoPage />);
 
-    it('13. Renderiza una tarjeta por cada producto recibido en el catálogo', () => {
-        render(<Catalogo productos={listaProductos} onAgregarAlCarrito={() => {}} />);
-        expect(screen.getAllByText('Agregar al carrito').length).toBe(listaProductos.length);
-        expect(screen.getByText(listaProductos[1].nombre)).toBeTruthy();
-    });
-
-    it('14. Envía el producto correcto al handler al presionar el botón en Catalogo', () => {
-        const mockFn = jasmine.createSpy('onAgregarAlCarrito');
-        render(<Catalogo productos={listaProductos} onAgregarAlCarrito={mockFn} />);
-
-        fireEvent.click(screen.getAllByText('Agregar al carrito')[1]);
-
-        expect(mockFn).toHaveBeenCalledWith(listaProductos[1]);
-    });
-
-    it('15. Muestra error cuando el campo nombre supera los 100 caracteres', () => {
-        const { container } = render(<Contacto />);
-        const inputNombre = container.querySelector('input[type="text"]');
-        fireEvent.change(inputNombre, { target: { value: 'a'.repeat(101) } });
-
-        fireEvent.click(screen.getByText('Enviar Mensaje'));
-
-        expect(screen.getByText('Ingresa un nombre de máximo 100 caracteres.')).toBeTruthy();
-    });
-
-    it('16. Restablece el valor de los inputs del formulario tras un envío exitoso', () => {
-        const { container } = render(<Contacto />);
-        const inputNombre = container.querySelector('input[type="text"]');
-        const inputEmail = container.querySelector('input[type="email"]');
-        const inputMensaje = container.querySelector('textarea');
+        const inputNombre = screen.getByLabelText('Nombre completo');
+        const inputEmail = screen.getByLabelText('Correo electrónico');
+        const inputMensaje = screen.getByLabelText('Mensaje');
 
         fireEvent.change(inputNombre, { target: { value: 'Ignacio' } });
         fireEvent.change(inputEmail, { target: { value: 'igna@gmail.com' } });
         fireEvent.change(inputMensaje, { target: { value: 'Consulta por arena' } });
-        fireEvent.click(screen.getByText('Enviar Mensaje'));
 
-        expect(inputNombre.value).toBe('');
-        expect(inputEmail.value).toBe('');
-        expect(inputMensaje.value).toBe('');
+        fireEvent.click(screen.getByRole('button', { name: 'Enviar Mensaje' }));
+
+        expect(screen.getByText('Mensaje enviado correctamente.')).toBeInTheDocument();
+        expect(inputNombre).toHaveValue('');
+        expect(inputEmail).toHaveValue('');
+        expect(inputMensaje).toHaveValue('');
     });
 
-    it('17. Incrementa el contador del carrito al agregar un producto desde App', () => {
-        spyOn(window, 'alert');
-        render(<App />);
-        expect(screen.getByText('🛒 Carrito (0)')).toBeTruthy();
+    // --- LOGIN Y RUTA PROTEGIDA (/login, /admin) ---
 
-        fireEvent.click(screen.getAllByText('Agregar al carrito')[0]);
+    test('19. LoginPage valida campos vacíos y credenciales con formato inválido antes de llamar a Axios', () => {
+        renderConRouter(<LoginPage onLogin={jest.fn()} />);
 
-        expect(screen.getByText('🛒 Carrito (1)')).toBeTruthy();
-        expect(window.alert).toHaveBeenCalledWith('¡Arena para gatos fue agregado al carrito!');
+        fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+
+        expect(screen.getByText('Ingresa tu correo electrónico.')).toBeInTheDocument();
+        expect(screen.getByText('Ingresa tu contraseña.')).toBeInTheDocument();
+        expect(axios.post).not.toHaveBeenCalled();
+
+        fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+            target: { value: 'sin-arroba' },
+        });
+        fireEvent.change(screen.getByLabelText('Contraseña'), {
+            target: { value: '12' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+
+        expect(screen.getByText('Ingresa un correo electrónico válido.')).toBeInTheDocument();
+        expect(
+            screen.getByText('La contraseña debe tener al menos 4 caracteres.')
+        ).toBeInTheDocument();
+    });
+
+    test('20. LoginPage envía credenciales vía Axios, guarda token en localStorage y redirige a /admin', async () => {
+        const mockOnLogin = jest.fn();
+        axios.post.mockResolvedValueOnce({
+            data: {
+                token: 'jwt-token-valido-123',
+                usuario: { email: 'admin@petstore.cl', nombre: 'Admin PetStore', rol: 'ADMIN' },
+            },
+        });
+
+        renderConRouter(
+            <Routes>
+                <Route path="/login" element={<LoginPage onLogin={mockOnLogin} />} />
+                <Route path="/admin" element={<div>Panel Admin Cargado</div>} />
+            </Routes>,
+            { initialEntries: ['/login'] }
+        );
+
+        fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+            target: { value: 'admin@petstore.cl' },
+        });
+        fireEvent.change(screen.getByLabelText('Contraseña'), {
+            target: { value: 'admin123' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+
+        expect(await screen.findByText('Panel Admin Cargado')).toBeInTheDocument();
+        expect(axios.post).toHaveBeenCalledWith('/auth/login', {
+            email: 'admin@petstore.cl',
+            password: 'admin123',
+        });
+        expect(localStorage.getItem('token')).toBe('jwt-token-valido-123');
+        expect(mockOnLogin).toHaveBeenCalledTimes(1);
+    });
+
+    test('21. LoginPage muestra alerta de error cuando el servidor rechaza las credenciales', async () => {
+        axios.post.mockRejectedValueOnce({ response: { status: 401 } });
+
+        renderConRouter(<LoginPage onLogin={jest.fn()} />);
+
+        fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+            target: { value: 'admin@petstore.cl' },
+        });
+        fireEvent.change(screen.getByLabelText('Contraseña'), {
+            target: { value: 'wrongpass' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+
+        expect(
+            await screen.findByText('Credenciales incorrectas. Verifica tu correo y contraseña.')
+        ).toBeInTheDocument();
+    });
+
+    test('22. RutaProtegida redirige automáticamente a /login al ingresar manualmente a /admin sin sesión', () => {
+        renderConRouter(<AppContent />, { initialEntries: ['/admin'] });
+
+        expect(screen.getByRole('heading', { name: 'Iniciar Sesión' })).toBeInTheDocument();
+        expect(
+            screen.queryByText('Panel de Administración (CRUD de Productos)')
+        ).not.toBeInTheDocument();
+    });
+
+    test('23. RutaProtegida permite renderizar el contenido privado cuando el usuario está autenticado', () => {
+        renderConRouter(
+            <RutaProtegida isAuthenticated={true}>
+                <div>Contenido Privado Autorizado</div>
+            </RutaProtegida>
+        );
+
+        expect(screen.getByText('Contenido Privado Autorizado')).toBeInTheDocument();
+    });
+
+    // --- PANEL ADMIN CRUD Y SERVICIO API ---
+
+    test('24. AdminPage valida campos obligatorios en el formulario CRUD antes de enviar a Axios', async () => {
+        axios.get.mockResolvedValueOnce({ data: [] });
+
+        renderConRouter(<AdminPage />);
+
+        await waitFor(() => expect(axios.get).toHaveBeenCalledWith('/productos'));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Crear producto' }));
+
+        expect(screen.getByText('El nombre del producto es obligatorio.')).toBeInTheDocument();
+        expect(screen.getByText('Ingresa un precio válido mayor a 0.')).toBeInTheDocument();
+        expect(axios.post).not.toHaveBeenCalled();
+    });
+
+    test('25. AdminPage ejecuta flujo CRUD completo (Crear, Editar y Eliminar) conectado vía Axios', async () => {
+        const iniciales = [
+            {
+                id: 1,
+                nombre: 'Arena para gatos',
+                precio: 10000,
+                categoria: 'Gatos',
+                imagen: '/assets/arena_gatos.png',
+                descripcion: 'Arena eco',
+            },
+        ];
+        axios.get.mockResolvedValueOnce({ data: iniciales });
+        axios.post.mockResolvedValueOnce({
+            data: {
+                id: 2,
+                nombre: 'Juguete ecológico',
+                precio: 7500,
+                categoria: 'Perros',
+                imagen: '/assets/comida_perros.png',
+                descripcion: 'Mordedor resistente',
+            },
+        });
+        axios.put.mockResolvedValueOnce({
+            data: {
+                id: 2,
+                nombre: 'Juguete ecológico Pro',
+                precio: 9500,
+                categoria: 'Perros',
+                imagen: '/assets/comida_perros.png',
+                descripcion: 'Mordedor resistente',
+            },
+        });
+        axios.delete.mockResolvedValueOnce({ data: {} });
+
+        renderConRouter(<AdminPage />);
+
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+
+        // 1) CREAR producto
+        fireEvent.change(screen.getByLabelText('Nombre'), {
+            target: { value: 'Juguete ecológico' },
+        });
+        fireEvent.change(screen.getByLabelText('Precio (CLP)'), {
+            target: { value: '7500' },
+        });
+        fireEvent.change(screen.getByLabelText('Categoría'), {
+            target: { value: 'Perros' },
+        });
+        fireEvent.change(screen.getByLabelText('Descripción'), {
+            target: { value: 'Mordedor resistente' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Crear producto' }));
+
+        expect(await screen.findByText('Juguete ecológico')).toBeInTheDocument();
+        expect(axios.post).toHaveBeenCalledWith(
+            '/productos',
+            expect.objectContaining({ nombre: 'Juguete ecológico', precio: 7500 })
+        );
+
+        // 2) EDITAR producto
+        const botonesEditar = screen.getAllByRole('button', { name: 'Editar' });
+        fireEvent.click(botonesEditar[1]);
+
+        fireEvent.change(screen.getByLabelText('Nombre'), {
+            target: { value: 'Juguete ecológico Pro' },
+        });
+        fireEvent.change(screen.getByLabelText('Precio (CLP)'), {
+            target: { value: '9500' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+        expect(await screen.findByText('Juguete ecológico Pro')).toBeInTheDocument();
+        expect(axios.put).toHaveBeenCalledWith(
+            '/productos/2',
+            expect.objectContaining({ nombre: 'Juguete ecológico Pro', precio: 9500 })
+        );
+
+        // 3) ELIMINAR producto
+        const botonesEliminar = screen.getAllByRole('button', { name: 'Eliminar' });
+        fireEvent.click(botonesEliminar[1]);
+
+        await waitFor(() => {
+            expect(screen.queryByText('Juguete ecológico Pro')).not.toBeInTheDocument();
+        });
+        expect(axios.delete).toHaveBeenCalledWith('/productos/2');
+    });
+
+    test('26. El interceptor de Axios adjunta automáticamente el header Authorization Bearer si existe token', () => {
+        localStorage.setItem('token', 'mi-token-secreto');
+        const configConToken = attachAuthToken({ headers: {} });
+        expect(configConToken.headers.Authorization).toBe('Bearer mi-token-secreto');
+
+        localStorage.removeItem('token');
+        const configSinToken = attachAuthToken({ headers: {} });
+        expect(configSinToken.headers.Authorization).toBeUndefined();
     });
 });
