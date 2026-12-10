@@ -34,7 +34,16 @@ public class AuthInterceptor implements HandlerInterceptor {
         if (headerAuth != null && headerAuth.startsWith("Bearer ")) {
             String token = headerAuth.substring(7).trim();
             if (authService.esTokenValido(token)) {
-                return true;
+                boolean esAdmin = authService.obtenerRol(token)
+                        .map(rol -> "ADMIN".equalsIgnoreCase(rol))
+                        .orElse(false);
+                if (esAdmin) {
+                    return true;
+                }
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("application/json;charset=UTF-8");
+                response.getWriter().write("{\"error\":\"Acceso denegado. Se requiere rol ADMIN.\"}");
+                return false;
             }
         }
 

@@ -72,6 +72,38 @@ public class AuthService {
         );
     }
 
+    /**
+     * Extrae el rol codificado dentro de un token valido (formato: email|rol|timestamp).
+     */
+    public Optional<String> obtenerRol(String token) {
+        if (!esTokenValido(token)) {
+            return Optional.empty();
+        }
+        try {
+            String[] partes = token.split("\\.");
+            if (partes.length != 2) {
+                return Optional.empty();
+            }
+            String carga = new String(Base64.getUrlDecoder().decode(partes[0]), StandardCharsets.UTF_8);
+            String[] campos = carga.split("\\|");
+            if (campos.length >= 2) {
+                return Optional.of(campos[1]);
+            }
+        } catch (IllegalArgumentException ignored) {
+            return Optional.empty();
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Invalida un token en memoria al cerrar sesion.
+     */
+    public void cerrarSesion(String token) {
+        if (token != null) {
+            sesionesActivas.remove(token);
+        }
+    }
+
     private String emitirToken(Usuario usuario) {
         String carga = usuario.getEmail() + "|" + usuario.getRol() + "|" + System.currentTimeMillis();
         String cargaCodificada = Base64.getUrlEncoder()

@@ -128,7 +128,11 @@ export function AppContent() {
                     <Route
                         path="/admin"
                         element={
-                            <RutaProtegida isAuthenticated={Boolean(usuario)}>
+                            <RutaProtegida
+                                isAuthenticated={Boolean(usuario)}
+                                usuario={usuario}
+                                rolRequerido="ADMIN"
+                            >
                                 <AdminPage />
                             </RutaProtegida>
                         }

@@ -75,7 +75,7 @@ public class DataInitializer implements CommandLineRunner {
             productoRepository.saveAll(productosIniciales);
         }
 
-        if (usuarioRepository.count() == 0) {
+        if (usuarioRepository.findByEmail("admin@petstore.cl").isEmpty()) {
             Usuario admin = Usuario.builder()
                     .nombre("Administrador PetStore")
                     .email("admin@petstore.cl")
@@ -83,6 +83,16 @@ public class DataInitializer implements CommandLineRunner {
                     .rol("ADMIN")
                     .build();
             usuarioRepository.save(admin);
+        }
+
+        if (usuarioRepository.findByEmail("cliente@petstore.cl").isEmpty()) {
+            Usuario cliente = Usuario.builder()
+                    .nombre("Cliente PetStore")
+                    .email("cliente@petstore.cl")
+                    .password("cliente123")
+                    .rol("CLIENTE")
+                    .build();
+            usuarioRepository.save(cliente);
         }
     }
 }

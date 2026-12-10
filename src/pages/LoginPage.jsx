@@ -37,7 +37,9 @@ function LoginPage({ onLogin }) {
         if (onLogin) {
             onLogin(usuarioData, token);
         }
-        navigate('/admin', { replace: true });
+        const destino =
+            usuarioData?.rol && usuarioData.rol.toUpperCase() !== 'ADMIN' ? '/' : '/admin';
+        navigate(destino, { replace: true });
     };
 
     const handleSubmit = async (e) => {

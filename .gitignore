@@ -25,3 +25,4 @@ yarn-error.log*
 # backend Spring Boot
 /backend/target
 /backend/petstore.db
+/entregables_zip

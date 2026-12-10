@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Container, Row, Col, Spinner, Alert } from 'react-bootstrap';
+import { Container, Row, Col, Spinner, Alert, Form } from 'react-bootstrap';
 import Producto from '../components/Producto';
 import { getProductos } from '../services/api';
 import { listaProductos } from '../data/productos';
@@ -8,6 +8,8 @@ function CatalogoPage({ onAgregarAlCarrito }) {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [usandoFallback, setUsandoFallback] = useState(false);
+    const [busqueda, setBusqueda] = useState('');
+    const [categoriaSeleccionada, setCategoriaSeleccionada] = useState('Todas');
 
     useEffect(() => {
         let activo = true;
@@ -42,6 +44,24 @@ function CatalogoPage({ onAgregarAlCarrito }) {
         };
     }, []);
 
+    const categorias = [
+        'Todas',
+        ...Array.from(
+            new Set(productos.map((p) => p.categoria).filter(Boolean))
+        ),
+    ];
+
+    const productosFiltrados = productos.filter((prod) => {
+        const coincideCategoria =
+            categoriaSeleccionada === 'Todas' || prod.categoria === categoriaSeleccionada;
+        const texto = busqueda.trim().toLowerCase();
+        const coincideBusqueda =
+            !texto ||
+            (prod.nombre || '').toLowerCase().includes(texto) ||
+            (prod.descripcion || '').toLowerCase().includes(texto);
+        return coincideCategoria && coincideBusqueda;
+    });
+
     return (
         <div>
             <Container
@@ -60,14 +80,49 @@ function CatalogoPage({ onAgregarAlCarrito }) {
             </Container>
 
             <Container className="my-4" id="productos">
-                <div className="d-flex justify-content-between align-items-center flex-wrap mb-4">
+                <div className="d-flex justify-content-between align-items-center flex-wrap mb-3">
                     <h2 className="mb-0" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
                         Nuestros Productos
                     </h2>
                     <span className="text-muted small">
-                        {productos.length} productos disponibles
+                        {productosFiltrados.length} productos disponibles
                     </span>
                 </div>
+
+                {!cargando && (
+                    <Row className="g-3 mb-4">
+                        <Col xs={12} md={8}>
+                            <Form.Label htmlFor="catalogo-busqueda" className="visually-hidden">
+                                Buscar producto
+                            </Form.Label>
+                            <Form.Control
+                                id="catalogo-busqueda"
+                                type="search"
+                                autoComplete="off"
+                                placeholder="Buscar por nombre o descripción..."
+                                value={busqueda}
+                                onChange={(e) => setBusqueda(e.target.value)}
+                            />
+                        </Col>
+                        <Col xs={12} md={4}>
+                            <Form.Label htmlFor="catalogo-categoria" className="visually-hidden">
+                                Filtrar por categoría
+                            </Form.Label>
+                            <Form.Select
+                                id="catalogo-categoria"
+                                aria-label="Filtrar por categoría"
+                                value={categoriaSeleccionada}
+                                onChange={(e) => setCategoriaSeleccionada(e.target.value)}
+                            >
+                                {categorias.map((cat) => (
+                                    <option key={cat} value={cat}>
+                                        {cat === 'Todas' ? 'Todas las categorías' : cat}
+                                    </option>
+                                ))}
+                            </Form.Select>
+                        </Col>
+                    </Row>
+                )}
 
                 {usandoFallback && (
                     <Alert variant="info" className="py-2 small">
@@ -82,9 +137,13 @@ function CatalogoPage({ onAgregarAlCarrito }) {
                         </Spinner>
                         <p className="mt-2 text-muted">Cargando catálogo...</p>
                     </div>
+                ) : productosFiltrados.length === 0 ? (
+                    <Alert variant="secondary" className="text-center">
+                        No se encontraron productos que coincidan con tu búsqueda.
+                    </Alert>
                 ) : (
                     <Row className="g-4">
-                        {productos.map((producto) => (
+                        {productosFiltrados.map((producto) => (
                             <Col key={producto.id} xs={12} md={6} lg={4}>
                                 <Producto
                                     producto={producto}

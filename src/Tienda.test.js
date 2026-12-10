@@ -564,4 +564,102 @@ describe('Suite de Pruebas Unitarias - PetStore SPA (Jest + RTL)', () => {
         const configSinToken = attachAuthToken({ headers: {} });
         expect(configSinToken.headers.Authorization).toBeUndefined();
     });
+
+    test('27. CatalogoPage filtra productos por texto de búsqueda y por categoría', async () => {
+        axios.get.mockResolvedValueOnce({ data: listaProductos });
+
+        renderConRouter(<CatalogoPage onAgregarAlCarrito={jest.fn()} />);
+
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+
+        // Filtrar por texto
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre o descripción...'), {
+            target: { value: 'tortugas' },
+        });
+
+        expect(screen.getByText('Pecera')).toBeInTheDocument();
+        expect(screen.getByText('Calentador de agua para tortugas')).toBeInTheDocument();
+        expect(screen.queryByText('Arena para gatos')).not.toBeInTheDocument();
+
+        // Limpiar búsqueda y filtrar por categoría
+        fireEvent.change(screen.getByPlaceholderText('Buscar por nombre o descripción...'), {
+            target: { value: '' },
+        });
+        fireEvent.change(screen.getByLabelText('Filtrar por categoría'), {
+            target: { value: 'Perros' },
+        });
+
+        expect(screen.getByText('Cama para perros')).toBeInTheDocument();
+        expect(screen.queryByText('Arena para gatos')).not.toBeInTheDocument();
+    });
+
+    test('28. RutaProtegida bloquea el acceso (403) cuando un usuario autenticado no tiene el rol requerido', () => {
+        renderConRouter(
+            <RutaProtegida
+                isAuthenticated={true}
+                usuario={{ email: 'cliente@petstore.cl', nombre: 'Cliente', rol: 'CLIENTE' }}
+                rolRequerido="ADMIN"
+            >
+                <div>Contenido Exclusivo Admin</div>
+            </RutaProtegida>
+        );
+
+        expect(screen.getByText('Acceso restringido (403)')).toBeInTheDocument();
+        expect(screen.queryByText('Contenido Exclusivo Admin')).not.toBeInTheDocument();
+    });
+
+    test('29. LoginPage redirige a "/" cuando inicia sesión un usuario con rol CLIENTE', async () => {
+        const mockOnLogin = jest.fn();
+        axios.post.mockResolvedValueOnce({
+            data: {
+                token: 'token-cliente-123',
+                nombre: 'Cliente PetStore',
+                email: 'cliente@petstore.cl',
+                rol: 'CLIENTE',
+            },
+        });
+
+        renderConRouter(
+            <Routes>
+                <Route path="/login" element={<LoginPage onLogin={mockOnLogin} />} />
+                <Route path="/" element={<div>Inicio Catálogo</div>} />
+                <Route path="/admin" element={<div>Panel Admin</div>} />
+            </Routes>,
+            { initialEntries: ['/login'] }
+        );
+
+        fireEvent.change(screen.getByLabelText('Correo electrónico'), {
+            target: { value: 'cliente@petstore.cl' },
+        });
+        fireEvent.change(screen.getByLabelText('Contraseña'), {
+            target: { value: 'cliente123' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Ingresar' }));
+
+        expect(await screen.findByText('Inicio Catálogo')).toBeInTheDocument();
+        expect(mockOnLogin).toHaveBeenCalledTimes(1);
+    });
+
+    test('30. AdminPage valida que el stock sea un número entero mayor o igual a 0', async () => {
+        axios.get.mockResolvedValueOnce({ data: [] });
+
+        renderConRouter(<AdminPage />);
+        await waitFor(() => expect(axios.get).toHaveBeenCalledWith('/productos'));
+
+        fireEvent.change(screen.getByLabelText('Nombre'), {
+            target: { value: 'Correa ecológica' },
+        });
+        fireEvent.change(screen.getByLabelText('Precio (CLP)'), {
+            target: { value: '12990' },
+        });
+        fireEvent.change(screen.getByLabelText('Stock'), {
+            target: { value: '-5' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Crear producto' }));
+
+        expect(
+            screen.getByText('Ingresa un stock entero mayor o igual a 0.')
+        ).toBeInTheDocument();
+        expect(axios.post).not.toHaveBeenCalled();
+    });
 });

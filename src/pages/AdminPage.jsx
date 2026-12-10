@@ -11,6 +11,7 @@ import { listaProductos } from '../data/productos';
 const FORM_INICIAL = {
     nombre: '',
     precio: '',
+    stock: '10',
     categoria: 'General',
     imagen: '/assets/comida_perros.png',
     descripcion: '',
@@ -76,6 +77,11 @@ function AdminPage() {
             nuevosErrores.precio = 'Ingresa un precio válido mayor a 0.';
         }
 
+        const stockNum = Number(form.stock);
+        if (form.stock === '' || Number.isNaN(stockNum) || stockNum < 0 || !Number.isInteger(stockNum)) {
+            nuevosErrores.stock = 'Ingresa un stock entero mayor o igual a 0.';
+        }
+
         if (!form.imagen.trim()) {
             nuevosErrores.imagen = 'La ruta o URL de la imagen es obligatoria.';
         }
@@ -99,6 +105,7 @@ function AdminPage() {
         const payload = {
             nombre: form.nombre.trim(),
             precio: Number(form.precio),
+            stock: Number(form.stock),
             categoria: form.categoria.trim() || 'General',
             imagen: form.imagen.trim(),
             descripcion: form.descripcion.trim(),
@@ -158,6 +165,7 @@ function AdminPage() {
         setForm({
             nombre: producto.nombre || '',
             precio: String(producto.precio ?? ''),
+            stock: String(producto.stock ?? 10),
             categoria: producto.categoria || 'General',
             imagen: producto.imagen || '/assets/comida_perros.png',
             descripcion: producto.descripcion || '',
@@ -259,6 +267,27 @@ function AdminPage() {
                                 </Form.Group>
 
                                 <Form.Group className="mb-3">
+                                    <Form.Label htmlFor="admin-stock" className="fw-bold">
+                                        Stock
+                                    </Form.Label>
+                                    <Form.Control
+                                        id="admin-stock"
+                                        name="stock"
+                                        type="number"
+                                        min="0"
+                                        step="1"
+                                        autoComplete="off"
+                                        placeholder="Ej: 15"
+                                        value={form.stock}
+                                        onChange={handleChange}
+                                        isInvalid={Boolean(errores.stock)}
+                                    />
+                                    <Form.Control.Feedback type="invalid">
+                                        {errores.stock}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
+
+                                <Form.Group className="mb-3">
                                     <Form.Label htmlFor="admin-categoria" className="fw-bold">
                                         Categoría
                                     </Form.Label>
@@ -347,6 +376,7 @@ function AdminPage() {
                                             <th>ID</th>
                                             <th>Producto</th>
                                             <th>Categoría</th>
+                                            <th className="text-center">Stock</th>
                                             <th className="text-end">Precio</th>
                                             <th className="text-center">Acciones</th>
                                         </tr>
@@ -354,7 +384,7 @@ function AdminPage() {
                                     <tbody>
                                         {productos.length === 0 ? (
                                             <tr>
-                                                <td colSpan={5} className="text-center py-4 text-muted">
+                                                <td colSpan={6} className="text-center py-4 text-muted">
                                                     No hay productos registrados.
                                                 </td>
                                             </tr>
@@ -364,6 +394,7 @@ function AdminPage() {
                                                     <td>{prod.id}</td>
                                                     <td className="fw-semibold">{prod.nombre}</td>
                                                     <td>{prod.categoria || 'General'}</td>
+                                                    <td className="text-center">{prod.stock ?? 10}</td>
                                                     <td className="text-end">
                                                         ${Number(prod.precio).toLocaleString('es-CL')}
                                                     </td>
