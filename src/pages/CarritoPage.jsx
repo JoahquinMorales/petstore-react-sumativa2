@@ -38,17 +38,13 @@ function CarritoPage({
             )}
 
             {carrito.length === 0 ? (
-                <Card className="text-center p-5 shadow-sm">
+                <Card className="text-center p-5 pet-surface-card">
                     <Card.Body>
                         <h4 className="text-muted mb-3">Tu carrito está vacío</h4>
                         <p className="text-muted mb-4">
                             Explora nuestro catálogo y agrega productos ecológicos para tu mascota.
                         </p>
-                        <Link
-                            to="/"
-                            className="btn text-white"
-                            style={{ backgroundColor: '#2D5A27', border: 'none' }}
-                        >
+                        <Link to="/" className="btn pet-btn-primary px-4 py-2">
                             Ver catálogo
                         </Link>
                     </Card.Body>
@@ -56,10 +52,10 @@ function CarritoPage({
             ) : (
                 <Row className="g-4">
                     <Col xs={12} lg={8}>
-                        <Card className="shadow-sm">
+                        <Card className="pet-surface-card overflow-hidden">
                             <Card.Body className="p-0">
                                 <Table responsive hover className="mb-0 align-middle">
-                                    <thead style={{ backgroundColor: '#2D5A27', color: 'white' }}>
+                                    <thead className="pet-table-head">
                                         <tr>
                                             <th>Producto</th>
                                             <th className="text-end">Precio Unit.</th>
@@ -146,9 +142,9 @@ function CarritoPage({
                     </Col>
 
                     <Col xs={12} lg={4}>
-                        <Card className="shadow-sm border-2" style={{ borderColor: '#E6A100' }}>
-                            <Card.Body>
-                                <h4 className="mb-3" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
+                        <Card className="pet-surface-card">
+                            <Card.Body className="p-4">
+                                <h4 className="mb-3" style={{ color: '#2D5A27', fontWeight: 800 }}>
                                     Resumen de compra
                                 </h4>
                                 <div className="d-flex justify-content-between mb-2">
@@ -171,13 +167,14 @@ function CarritoPage({
 
                                 <div className="d-grid gap-2">
                                     <Button
-                                        style={{ backgroundColor: '#2D5A27', border: 'none', color: 'white' }}
+                                        className="pet-btn-primary py-2"
                                         onClick={handleFinalizarCompra}
                                     >
                                         Finalizar compra
                                     </Button>
                                     <Button
                                         variant="outline-danger"
+                                        className="rounded-3"
                                         onClick={onVaciarCarrito}
                                     >
                                         Vaciar carrito
