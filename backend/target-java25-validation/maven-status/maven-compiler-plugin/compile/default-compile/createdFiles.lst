@@ -1,0 +1,14 @@
+com\petstore\backend\config\AuthInterceptor.class
+com\petstore\backend\model\Producto$ProductoBuilder.class
+com\petstore\backend\model\Usuario.class
+com\petstore\backend\service\ProductoService.class
+com\petstore\backend\model\Usuario$UsuarioBuilder.class
+com\petstore\backend\repository\ProductoRepository.class
+com\petstore\backend\controller\ProductoController.class
+com\petstore\backend\config\WebConfig.class
+com\petstore\backend\config\DataInitializer.class
+com\petstore\backend\service\AuthService.class
+com\petstore\backend\PetstoreBackendApplication.class
+com\petstore\backend\controller\AuthController.class
+com\petstore\backend\model\Producto.class
+com\petstore\backend\repository\UsuarioRepository.class
