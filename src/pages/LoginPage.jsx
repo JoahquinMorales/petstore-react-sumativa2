@@ -82,15 +82,20 @@ function LoginPage({ onLogin }) {
     };
 
     return (
-        <Container className="my-5" style={{ maxWidth: '480px' }}>
-            <Card className="shadow-sm border-2" style={{ borderColor: '#2D5A27' }}>
-                <Card.Body className="p-4">
-                    <h2 className="mb-2 text-center" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
-                        Iniciar Sesión
-                    </h2>
-                    <p className="text-muted text-center small mb-4">
-                        Ingresa tus credenciales para acceder al panel de administración.
-                    </p>
+        <Container className="my-5" style={{ maxWidth: '460px' }}>
+            <Card className="pet-surface-card">
+                <Card.Body className="p-4 p-md-5">
+                    <div className="text-center mb-3">
+                        <span className="badge rounded-pill bg-success-subtle text-success px-3 py-2 mb-2">
+                            🔐 Acceso seguro
+                        </span>
+                        <h2 className="mb-1" style={{ color: '#2D5A27', fontWeight: 800 }}>
+                            Iniciar Sesión
+                        </h2>
+                        <p className="text-muted small mb-0">
+                            Ingresa tus credenciales para acceder a tu cuenta o al panel de administración.
+                        </p>
+                    </div>
 
                     {errorServidor && (
                         <Alert variant="danger" role="alert">
@@ -137,7 +142,7 @@ function LoginPage({ onLogin }) {
                             <Button
                                 type="submit"
                                 disabled={enviando}
-                                style={{ backgroundColor: '#2D5A27', border: 'none', color: 'white' }}
+                                className="pet-btn-primary py-2"
                             >
                                 {enviando ? 'Ingresando...' : 'Ingresar'}
                             </Button>
@@ -145,7 +150,7 @@ function LoginPage({ onLogin }) {
                             <Button
                                 type="button"
                                 variant="outline-warning"
-                                className="text-dark fw-semibold"
+                                className="text-dark fw-semibold rounded-3"
                                 onClick={handleAccesoDemo}
                             >
                                 Acceso de prueba (Modo Demo)

@@ -193,14 +193,50 @@ function AdminPage() {
         }
     };
 
+    const totalCategorias = new Set(productos.map((p) => p.categoria || 'General')).size;
+    const stockTotal = productos.reduce((acc, p) => acc + Number(p.stock ?? 0), 0);
+
     return (
         <Container className="my-5">
-            <h2 className="mb-2" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
+            <h2 className="mb-1" style={{ color: '#2D5A27', fontWeight: 800 }}>
                 Panel de Administración (CRUD de Productos)
             </h2>
             <p className="text-muted mb-4">
                 Gestiona el inventario de PetStore conectado a <code>http://localhost:8080/api/productos</code>.
             </p>
+
+            <Row className="g-3 mb-4">
+                <Col xs={12} sm={4}>
+                    <Card className="pet-kpi-card">
+                        <Card.Body className="py-3 px-4">
+                            <span className="text-muted small fw-semibold">Total de productos</span>
+                            <div className="fs-3 fw-bold" style={{ color: '#2D5A27' }}>
+                                {productos.length}
+                            </div>
+                        </Card.Body>
+                    </Card>
+                </Col>
+                <Col xs={12} sm={4}>
+                    <Card className="pet-kpi-card">
+                        <Card.Body className="py-3 px-4">
+                            <span className="text-muted small fw-semibold">Categorías activas</span>
+                            <div className="fs-3 fw-bold" style={{ color: '#2D5A27' }}>
+                                {totalCategorias}
+                            </div>
+                        </Card.Body>
+                    </Card>
+                </Col>
+                <Col xs={12} sm={4}>
+                    <Card className="pet-kpi-card">
+                        <Card.Body className="py-3 px-4">
+                            <span className="text-muted small fw-semibold">Unidades en stock</span>
+                            <div className="fs-3 fw-bold" style={{ color: '#2D5A27' }}>
+                                {stockTotal}
+                            </div>
+                        </Card.Body>
+                    </Card>
+                </Col>
+            </Row>
 
             {modoLocal && (
                 <Alert variant="info" className="small py-2">
@@ -220,9 +256,9 @@ function AdminPage() {
 
             <Row className="g-4">
                 <Col xs={12} lg={4}>
-                    <Card className="shadow-sm border-2" style={{ borderColor: '#2D5A27' }}>
-                        <Card.Body>
-                            <h4 className="mb-3" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
+                    <Card className="pet-surface-card">
+                        <Card.Body className="p-4">
+                            <h4 className="mb-3" style={{ color: '#2D5A27', fontWeight: 800 }}>
                                 {editandoId !== null ? 'Editar Producto' : 'Nuevo Producto'}
                             </h4>
 
@@ -340,7 +376,7 @@ function AdminPage() {
                                 <div className="d-grid gap-2">
                                     <Button
                                         type="submit"
-                                        style={{ backgroundColor: '#2D5A27', border: 'none', color: 'white' }}
+                                        className="pet-btn-primary py-2"
                                     >
                                         {editandoId !== null ? 'Guardar cambios' : 'Crear producto'}
                                     </Button>
@@ -361,7 +397,7 @@ function AdminPage() {
                 </Col>
 
                 <Col xs={12} lg={8}>
-                    <Card className="shadow-sm">
+                    <Card className="pet-surface-card overflow-hidden">
                         <Card.Body className="p-0">
                             {cargando ? (
                                 <div className="text-center py-5">
@@ -371,7 +407,7 @@ function AdminPage() {
                                 </div>
                             ) : (
                                 <Table responsive hover className="mb-0 align-middle">
-                                    <thead style={{ backgroundColor: '#2D5A27', color: 'white' }}>
+                                    <thead className="pet-table-head">
                                         <tr>
                                             <th>ID</th>
                                             <th>Producto</th>
@@ -391,8 +427,24 @@ function AdminPage() {
                                         ) : (
                                             productos.map((prod) => (
                                                 <tr key={prod.id}>
-                                                    <td>{prod.id}</td>
-                                                    <td className="fw-semibold">{prod.nombre}</td>
+                                                    <td className="text-muted">{prod.id}</td>
+                                                    <td>
+                                                        <div className="d-flex align-items-center gap-2">
+                                                            {prod.imagen && (
+                                                                <img
+                                                                    src={prod.imagen}
+                                                                    alt={prod.nombre}
+                                                                    className="rounded border bg-light p-1"
+                                                                    style={{
+                                                                        width: '38px',
+                                                                        height: '38px',
+                                                                        objectFit: 'contain',
+                                                                    }}
+                                                                />
+                                                            )}
+                                                            <span className="fw-semibold">{prod.nombre}</span>
+                                                        </div>
+                                                    </td>
                                                     <td>{prod.categoria || 'General'}</td>
                                                     <td className="text-center">{prod.stock ?? 10}</td>
                                                     <td className="text-end">

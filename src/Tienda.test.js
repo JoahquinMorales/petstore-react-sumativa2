@@ -56,8 +56,11 @@ describe('Suite de Pruebas Unitarias - PetStore SPA (Jest + RTL)', () => {
         expect(screen.getByText('PetStore 🐾')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Catálogo' })).toHaveAttribute('href', '/');
         expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '/contacto');
-        expect(screen.getByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
+
+        // Abre el menú desplegable "Cuenta" para verificar Iniciar sesión y Panel Admin
+        fireEvent.click(screen.getByRole('button', { name: '👤 Cuenta' }));
         expect(screen.getByRole('link', { name: 'Iniciar sesión' })).toHaveAttribute('href', '/login');
+        expect(screen.getByRole('link', { name: '⚙️ Panel Admin' })).toHaveAttribute('href', '/admin');
     });
 
     test('2. Muestra la cantidad correcta de productos en el enlace del carrito', () => {
@@ -73,12 +76,16 @@ describe('Suite de Pruebas Unitarias - PetStore SPA (Jest + RTL)', () => {
         renderConRouter(
             <Header
                 carritoCount={2}
-                usuario={{ nombre: 'Admin PetStore', email: 'admin@petstore.cl' }}
+                usuario={{ nombre: 'Admin PetStore', email: 'admin@petstore.cl', rol: 'ADMIN' }}
                 onLogout={mockLogout}
             />
         );
 
-        expect(screen.getByText('Admin PetStore')).toBeInTheDocument();
+        const menuUsuario = screen.getByRole('button', { name: '👤 Admin PetStore' });
+        expect(menuUsuario).toBeInTheDocument();
+        fireEvent.click(menuUsuario);
+
+        expect(screen.getByRole('link', { name: '⚙️ Panel Admin' })).toHaveAttribute('href', '/admin');
         fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
         expect(mockLogout).toHaveBeenCalledTimes(1);
     });

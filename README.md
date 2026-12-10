@@ -17,7 +17,7 @@ Plataforma de comercio electrónico ecológica para mascotas construida con arqu
 ## Estructura del Proyecto
 
 ```text
-petstore-react-sumativa2/
+petstore-react-ET_FINAL/
 ├── backend/                          # API REST Spring Boot + JPA + SQLite
 │   ├── pom.xml                       # Dependencias Maven (Web, JPA, Lombok, SQLite)
 │   └── src/main/
@@ -52,7 +52,7 @@ Requiere **Java 17+** y **Maven**:
 cd backend
 mvn spring-boot:run
 ```
-Al iniciar, `DataInitializer` crea automáticamente las tablas en `backend/petstore.db` (SQLite) y precarga 6 productos y 2 usuarios:
+Al iniciar, `DataInitializer` crea automáticamente las tablas en `backend/petstore.db` (SQLite) y precarga 30 productos y 2 usuarios:
 * **Administrador:** `admin@petstore.cl` / `admin123` (rol `ADMIN`)
 * **Cliente:** `cliente@petstore.cl` / `cliente123` (rol `CLIENTE`)
 

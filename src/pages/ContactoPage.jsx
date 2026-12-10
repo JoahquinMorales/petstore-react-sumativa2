@@ -52,12 +52,17 @@ function ContactoPage() {
 
     return (
         <Container className="my-5" id="contacto" style={{ maxWidth: '720px' }}>
-            <h2 className="mb-4" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
-                Contáctanos
-            </h2>
+            <div className="mb-4">
+                <h2 className="mb-1" style={{ color: '#2D5A27', fontWeight: 800 }}>
+                    Contáctanos
+                </h2>
+                <p className="text-muted mb-0">
+                    ¿Tienes dudas sobre un producto o despacho? Escríbenos y te responderemos a la brevedad.
+                </p>
+            </div>
 
             {exito && (
-                <Alert variant="success" dismissible onClose={() => setExito(false)}>
+                <Alert variant="success" dismissible onClose={() => setExito(false)} className="rounded-3">
                     Mensaje enviado correctamente.
                 </Alert>
             )}
@@ -65,8 +70,7 @@ function ContactoPage() {
             <Form
                 noValidate
                 onSubmit={handleSubmit}
-                className="p-4 border rounded shadow-sm bg-white"
-                style={{ borderColor: '#2D5A27' }}
+                className="p-4 p-md-5 pet-surface-card"
             >
                 <Form.Group className="mb-3">
                     <Form.Label htmlFor="contacto-nombre" className="fw-bold" style={{ color: '#2D5A27' }}>
@@ -122,7 +126,7 @@ function ContactoPage() {
 
                 <Button
                     type="submit"
-                    style={{ backgroundColor: '#E6A100', color: '#2D5A27', fontWeight: 'bold', border: 'none' }}
+                    className="pet-btn-accent px-4 py-2"
                 >
                     Enviar Mensaje
                 </Button>

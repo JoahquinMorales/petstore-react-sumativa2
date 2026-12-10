@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Container, Alert } from 'react-bootstrap';
+import { Toast, ToastContainer } from 'react-bootstrap';
 import Header from './components/Header';
 import RutaProtegida from './components/RutaProtegida';
 import CatalogoPage from './pages/CatalogoPage';
@@ -77,7 +77,7 @@ export function AppContent() {
     return (
         <div
             style={{
-                backgroundColor: '#FFFDF0',
+                backgroundColor: '#F7F9F5',
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
@@ -89,18 +89,25 @@ export function AppContent() {
                 onLogout={manejarLogout}
             />
 
-            {notificacion && (
-                <Container className="mt-3">
-                    <Alert
-                        variant="success"
-                        dismissible
-                        onClose={() => setNotificacion('')}
-                        className="mb-0 py-2"
-                    >
-                        {notificacion}
-                    </Alert>
-                </Container>
-            )}
+            <ToastContainer
+                position="bottom-end"
+                className="p-3 position-fixed pet-toast-container"
+            >
+                <Toast
+                    show={Boolean(notificacion)}
+                    onClose={() => setNotificacion('')}
+                    delay={2500}
+                    autohide
+                    bg="success"
+                    className="pet-toast text-white"
+                >
+                    <Toast.Header closeButton className="fw-semibold text-success">
+                        <strong className="me-auto">🐾 PetStore</strong>
+                        <small>Ahora</small>
+                    </Toast.Header>
+                    <Toast.Body>{notificacion}</Toast.Body>
+                </Toast>
+            </ToastContainer>
 
             <main style={{ flex: 1 }}>
                 <Routes>
@@ -141,17 +148,11 @@ export function AppContent() {
                 </Routes>
             </main>
 
-            <footer
-                style={{
-                    backgroundColor: '#2D5A27',
-                    color: 'white',
-                    textAlign: 'center',
-                    padding: '1.5rem',
-                    marginTop: 'auto',
-                    borderTop: '4px solid #E6A100',
-                }}
-            >
-                <p className="mb-0">
+            <footer className="pet-footer">
+                <p className="mb-1 fw-semibold" style={{ color: '#FFE082' }}>
+                    PetStore 🐾 — Productos Ecológicos para Mascotas
+                </p>
+                <p className="mb-0 small">
                     Hecho por: Benjamín Herrera, Joahquin Morales, Sergio Moya, Oswalys Carmona
                 </p>
             </footer>

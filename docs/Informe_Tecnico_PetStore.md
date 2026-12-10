@@ -143,7 +143,7 @@ flowchart LR
 1. **Capa de Configuración y Seguridad (`config/`):**
    * `WebConfig`: habilita CORS para `http://localhost:3000` (`GET`, `POST`, `PUT`, `DELETE`, `OPTIONS`) y registra `AuthInterceptor` sobre `/api/productos/**`.
    * `AuthInterceptor`: permite lecturas públicas (`GET`) y exige un token `Authorization: Bearer <token>` válido con rol `ADMIN` para operaciones de escritura (`POST`, `PUT`, `DELETE`), respondiendo `401 Unauthorized` si falta o es inválido y `403 Forbidden` si el rol no es `ADMIN`.
-   * `DataInitializer`: implementa `CommandLineRunner` para precargar automáticamente 6 productos ecológicos y 2 usuarios (`admin@petstore.cl` con rol `ADMIN` y `cliente@petstore.cl` con rol `CLIENTE`) al arrancar la aplicación.
+   * `DataInitializer`: implementa `CommandLineRunner` para precargar automáticamente 30 productos ecológicos y 2 usuarios (`admin@petstore.cl` con rol `ADMIN` y `cliente@petstore.cl` con rol `CLIENTE`) al arrancar la aplicación.
 2. **Capa de Controladores (`controller/`):**
    * `ProductoController` (`/api/productos`): expone `GET /`, `GET /{id}`, `POST /`, `PUT /{id}` y `DELETE /{id}` con validación de entrada y códigos HTTP estándar (`200`, `201`, `400`, `404`).
    * `AuthController` (`/api/auth`): expone `POST /api/auth/login` y `POST /api/auth/logout`.

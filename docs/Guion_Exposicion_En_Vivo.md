@@ -58,7 +58,7 @@
      * `src/services/api.js` (`attachAuthToken` que inyecta `Authorization: Bearer <token>`).
      * `backend/.../AuthService.java` (firma HMAC-SHA256) y `AuthInterceptor.java` (verifica token válido + rol `ADMIN` para `POST`/`PUT`/`DELETE`).
 2. **Prueba de bloqueo sin autenticación:**
-   * Presionar **Cerrar sesión** en el `Header`.
+   * Abrir el menú desplegable del usuario (`👤 ...`) en el `Header` y presionar **Cerrar sesión**.
    * Escribir manualmente `http://localhost:3000/admin` en la barra de direcciones → mostrar que `RutaProtegida` redirige automáticamente a `/login`.
 3. **Prueba de bloqueo por rol distinto (`CLIENTE`):**
    * Iniciar sesión con **`cliente@petstore.cl`** / **`cliente123`** (redirige al catálogo `/`).

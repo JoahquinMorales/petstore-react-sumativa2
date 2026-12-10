@@ -26,7 +26,7 @@ Get-ChildItem -Path $RootDir -Force | Where-Object {
     Copy-Item -Path $_.FullName -Destination (Join-Path $TempFront $_.Name) -Recurse -Force
 }
 
-$ZipFront = Join-Path $OutDir "PetStore-Frontend.zip"
+$ZipFront = Join-Path $OutDir "PetStore-ET_FINAL-Frontend.zip"
 Compress-Archive -Path (Join-Path $TempFront "*") -DestinationPath $ZipFront -Force
 Remove-Item $TempFront -Recurse -Force
 
@@ -36,12 +36,12 @@ New-Item -ItemType Directory -Path $TempBack | Out-Null
 
 $BackendDir = Join-Path $RootDir "backend"
 Get-ChildItem -Path $BackendDir -Force | Where-Object {
-    $_.Name -ne "target"
+    $_.Name -notlike "target*"
 } | ForEach-Object {
     Copy-Item -Path $_.FullName -Destination (Join-Path $TempBack $_.Name) -Recurse -Force
 }
 
-$ZipBack = Join-Path $OutDir "PetStore-Backend.zip"
+$ZipBack = Join-Path $OutDir "PetStore-ET_FINAL-Backend.zip"
 Compress-Archive -Path (Join-Path $TempBack "*") -DestinationPath $ZipBack -Force
 Remove-Item $TempBack -Recurse -Force
 

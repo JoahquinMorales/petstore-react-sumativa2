@@ -85,25 +85,34 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                 </Button>
             </div>
 
-            <Card className="shadow-sm border-2" style={{ borderColor: '#2D5A27' }}>
-                <Card.Body className="p-4">
+            <Card className="pet-surface-card">
+                <Card.Body className="p-4 p-md-5">
                     <Row className="align-items-center g-4">
                         <Col xs={12} md={5} className="text-center">
-                            <img
-                                src={producto.imagen}
-                                alt={producto.nombre}
-                                className="img-fluid rounded"
-                                style={{ maxHeight: '320px', objectFit: 'contain' }}
-                            />
+                            <div
+                                className="rounded-4 p-4 d-flex align-items-center justify-content-center"
+                                style={{ backgroundColor: '#EDF4EC', minHeight: '300px' }}
+                            >
+                                <img
+                                    src={producto.imagen}
+                                    alt={producto.nombre}
+                                    className="img-fluid rounded"
+                                    style={{ maxHeight: '280px', objectFit: 'contain' }}
+                                />
+                            </div>
                         </Col>
 
                         <Col xs={12} md={7}>
                             {producto.categoria && (
-                                <Badge bg="secondary" className="mb-2">
+                                <Badge
+                                    bg="light"
+                                    text="dark"
+                                    className="border rounded-pill px-3 py-2 mb-3 fw-semibold"
+                                >
                                     {producto.categoria}
                                 </Badge>
                             )}
-                            <h2 style={{ color: '#2D5A27', fontWeight: 'bold' }}>
+                            <h2 style={{ color: '#1F2D1E', fontWeight: 800 }}>
                                 {producto.nombre}
                             </h2>
                             <p className="text-muted mt-3">
@@ -124,12 +133,18 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                             <div className="d-flex gap-3 flex-wrap mt-4">
                                 <Button
                                     size="lg"
-                                    style={{ backgroundColor: '#2D5A27', border: 'none', color: 'white' }}
+                                    className="pet-btn-primary px-4"
                                     onClick={() => onAgregarAlCarrito(producto)}
                                 >
                                     Agregar al carrito
                                 </Button>
-                                <Button as={Link} to="/carrito" variant="outline-warning" size="lg" className="text-dark fw-semibold">
+                                <Button
+                                    as={Link}
+                                    to="/carrito"
+                                    variant="outline-success"
+                                    size="lg"
+                                    className="fw-semibold rounded-3"
+                                >
                                     Ir al carrito
                                 </Button>
                             </div>
