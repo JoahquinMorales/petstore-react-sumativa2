@@ -1,4 +1,4 @@
-# PetStore - Aplicación Web SPA (Evaluación Parcial 2 - DSY1104)
+# PetStore - Aplicación Web SPA (Evaluación Transversal - DSY1104)
 
 ¡Bienvenido al repositorio oficial de **PetStore**, una plataforma de comercio electrónico interactiva desarrollada con React y Bootstrap!
 
