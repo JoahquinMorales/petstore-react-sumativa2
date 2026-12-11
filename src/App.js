@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toast, ToastContainer } from 'react-bootstrap';
 import Header from './components/Header';
@@ -9,6 +9,20 @@ import CarritoPage from './pages/CarritoPage';
 import ContactoPage from './pages/ContactoPage';
 import LoginPage from './pages/LoginPage';
 import AdminPage from './pages/AdminPage';
+import { logoutUsuario } from './services/api';
+
+const CARRITO_STORAGE_KEY = 'carrito';
+
+const obtenerCarritoInicial = () => {
+    try {
+        const raw = localStorage.getItem(CARRITO_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
+};
 
 const obtenerUsuarioInicial = () => {
     try {
@@ -22,9 +36,17 @@ const obtenerUsuarioInicial = () => {
 };
 
 export function AppContent() {
-    const [carrito, setCarrito] = useState([]);
+    const [carrito, setCarrito] = useState(obtenerCarritoInicial);
     const [usuario, setUsuario] = useState(obtenerUsuarioInicial);
     const [notificacion, setNotificacion] = useState('');
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(CARRITO_STORAGE_KEY, JSON.stringify(carrito));
+        } catch {
+            // Ignora errores de escritura en localStorage
+        }
+    }, [carrito]);
 
     // Total de unidades en el carrito (se mantiene al navegar entre rutas)
     const carritoCount = carrito.reduce((acc, item) => acc + (item.cantidad || 1), 0);
@@ -68,10 +90,19 @@ export function AppContent() {
         setUsuario(usuarioData);
     };
 
-    const manejarLogout = () => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('usuario');
-        setUsuario(null);
+    const manejarLogout = async () => {
+        const token = localStorage.getItem('token');
+        try {
+            if (token) {
+                await logoutUsuario();
+            }
+        } catch {
+            // Si el backend no responde, igual limpiamos la sesión en el cliente
+        } finally {
+            localStorage.removeItem('token');
+            localStorage.removeItem('usuario');
+            setUsuario(null);
+        }
     };
 
     return (

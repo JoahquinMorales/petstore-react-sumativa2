@@ -759,4 +759,76 @@ describe('Suite de Pruebas Unitarias - PetStore SPA (Jest + RTL)', () => {
             screen.getByText('Backend no disponible: producto agregado en estado local.')
         ).toBeInTheDocument();
     });
+
+    test('33. App invoca POST /auth/logout antes de limpiar localStorage y resetea la sesión aunque el backend falle', async () => {
+        localStorage.setItem('token', 'jwt-activo-123');
+        localStorage.setItem(
+            'usuario',
+            JSON.stringify({ email: 'admin@petstore.cl', nombre: 'Admin PetStore', rol: 'ADMIN' })
+        );
+        axios.get.mockResolvedValue({ data: listaProductos });
+
+        let tokenDurantePeticion = null;
+        axios.post.mockImplementationOnce(() => {
+            tokenDurantePeticion = localStorage.getItem('token');
+            return Promise.resolve({ data: { mensaje: 'Sesion cerrada correctamente' } });
+        });
+
+        const { unmount } = renderConRouter(<AppContent />, { initialEntries: ['/'] });
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: '👤 Admin PetStore' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+        await waitFor(() => {
+            expect(axios.post).toHaveBeenCalledWith('/auth/logout');
+            expect(localStorage.getItem('token')).toBeNull();
+            expect(localStorage.getItem('usuario')).toBeNull();
+        });
+        expect(tokenDurantePeticion).toBe('jwt-activo-123');
+        expect(await screen.findByRole('button', { name: '👤 Cuenta' })).toBeInTheDocument();
+
+        unmount();
+
+        // Verifica también limpieza local cuando el backend de logout falla
+        localStorage.setItem('token', 'jwt-activo-456');
+        localStorage.setItem(
+            'usuario',
+            JSON.stringify({ email: 'admin@petstore.cl', nombre: 'Admin PetStore', rol: 'ADMIN' })
+        );
+        axios.post.mockRejectedValueOnce(new Error('Network Error'));
+
+        renderConRouter(<AppContent />, { initialEntries: ['/'] });
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole('button', { name: '👤 Admin PetStore' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+        await waitFor(() => {
+            expect(localStorage.getItem('token')).toBeNull();
+        });
+        expect(localStorage.getItem('usuario')).toBeNull();
+    });
+
+    test('34. App persiste el carrito en localStorage y lo recupera al recargar', async () => {
+        axios.get.mockResolvedValue({ data: listaProductos });
+
+        const { unmount } = renderConRouter(<AppContent />, { initialEntries: ['/'] });
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+
+        fireEvent.click(screen.getAllByRole('button', { name: 'Agregar al carrito' })[0]);
+        expect(screen.getByText('🛒 Carrito (1)')).toBeInTheDocument();
+
+        const guardado = JSON.parse(localStorage.getItem('carrito'));
+        expect(guardado).toHaveLength(1);
+        expect(guardado[0].nombre).toBe('Arena para gatos');
+
+        // Simula recarga (F5) desmontando y volviendo a montar AppContent
+        unmount();
+        renderConRouter(<AppContent />, { initialEntries: ['/carrito'] });
+
+        expect(await screen.findByText('🛒 Carrito (1)')).toBeInTheDocument();
+        expect(screen.getByText('Arena para gatos')).toBeInTheDocument();
+        expect(screen.getByTestId('carrito-total')).toHaveTextContent('$10.000');
+    });
 });

@@ -68,4 +68,10 @@ export const loginUsuario = async (credenciales) => {
     return response.data;
 };
 
+/** Invalida el token actual en el backend al cerrar sesión */
+export const logoutUsuario = async () => {
+    const response = await api.post('/auth/logout');
+    return response?.data;
+};
+
 export default api;
