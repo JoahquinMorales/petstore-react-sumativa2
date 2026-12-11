@@ -17,6 +17,24 @@ const FORM_INICIAL = {
     descripcion: '',
 };
 
+const obtenerMensajeErrorBackend = (error) => {
+    const data = error?.response?.data;
+    if (typeof data === 'string' && data.trim()) {
+        return data.trim();
+    }
+    if (data && typeof data === 'object') {
+        const mensaje = data.error || data.message || data.mensaje;
+        if (typeof mensaje === 'string' && mensaje.trim()) {
+            return mensaje.trim();
+        }
+    }
+    const status = error?.response?.status;
+    if (status === 401) return 'No autorizado. Inicia sesión nuevamente.';
+    if (status === 403) return 'Acceso denegado. Se requiere rol ADMIN.';
+    if (status === 400) return 'Solicitud inválida. Verifica los datos ingresados.';
+    return error?.message || `Error del servidor (${status || 'desconocido'}).`;
+};
+
 function AdminPage() {
     const [productos, setProductos] = useState([]);
     const [cargando, setCargando] = useState(true);
@@ -43,8 +61,16 @@ function AdminPage() {
                 }
             } catch (error) {
                 if (!activo) return;
-                setProductos(listaProductos);
-                setModoLocal(true);
+                if (!error?.response) {
+                    setProductos(listaProductos);
+                    setModoLocal(true);
+                } else {
+                    setModoLocal(false);
+                    setMensajeAlerta({
+                        tipo: 'danger',
+                        texto: obtenerMensajeErrorBackend(error),
+                    });
+                }
             } finally {
                 if (activo) {
                     setCargando(false);
@@ -96,6 +122,13 @@ function AdminPage() {
         setErrores({});
     };
 
+    const mostrarErrorBackend = (error) => {
+        setMensajeAlerta({
+            tipo: 'danger',
+            texto: obtenerMensajeErrorBackend(error),
+        });
+    };
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMensajeAlerta(null);
@@ -119,19 +152,24 @@ function AdminPage() {
                 setProductos((prev) =>
                     prev.map((item) => (item.id === editandoId ? productoFinal : item))
                 );
+                setModoLocal(false);
                 setMensajeAlerta({ tipo: 'success', texto: 'Producto actualizado correctamente.' });
                 limpiarFormulario();
             } catch (error) {
-                // Fallback local si el backend no responde
-                setProductos((prev) =>
-                    prev.map((item) => (item.id === editandoId ? { ...item, ...payload } : item))
-                );
-                setModoLocal(true);
-                setMensajeAlerta({
-                    tipo: 'warning',
-                    texto: 'Backend no disponible: producto actualizado en estado local.',
-                });
-                limpiarFormulario();
+                if (!error?.response) {
+                    // Fallback local si el backend no responde
+                    setProductos((prev) =>
+                        prev.map((item) => (item.id === editandoId ? { ...item, ...payload } : item))
+                    );
+                    setModoLocal(true);
+                    setMensajeAlerta({
+                        tipo: 'warning',
+                        texto: 'Backend no disponible: producto actualizado en estado local.',
+                    });
+                    limpiarFormulario();
+                } else {
+                    mostrarErrorBackend(error);
+                }
             }
         } else {
             // Crear nuevo producto
@@ -142,20 +180,25 @@ function AdminPage() {
                         ? creado
                         : { id: Date.now(), ...payload };
                 setProductos((prev) => [...prev, nuevoProducto]);
+                setModoLocal(false);
                 setMensajeAlerta({ tipo: 'success', texto: 'Producto creado correctamente.' });
                 limpiarFormulario();
             } catch (error) {
-                const nuevoId =
-                    productos.length > 0
-                        ? Math.max(...productos.map((p) => Number(p.id) || 0)) + 1
-                        : 1;
-                setProductos((prev) => [...prev, { id: nuevoId, ...payload }]);
-                setModoLocal(true);
-                setMensajeAlerta({
-                    tipo: 'warning',
-                    texto: 'Backend no disponible: producto agregado en estado local.',
-                });
-                limpiarFormulario();
+                if (!error?.response) {
+                    const nuevoId =
+                        productos.length > 0
+                            ? Math.max(...productos.map((p) => Number(p.id) || 0)) + 1
+                            : 1;
+                    setProductos((prev) => [...prev, { id: nuevoId, ...payload }]);
+                    setModoLocal(true);
+                    setMensajeAlerta({
+                        tipo: 'warning',
+                        texto: 'Backend no disponible: producto agregado en estado local.',
+                    });
+                    limpiarFormulario();
+                } else {
+                    mostrarErrorBackend(error);
+                }
             }
         }
     };
@@ -179,17 +222,25 @@ function AdminPage() {
         try {
             await eliminarProducto(id);
             setProductos((prev) => prev.filter((item) => item.id !== id));
+            setModoLocal(false);
             setMensajeAlerta({ tipo: 'success', texto: 'Producto eliminado correctamente.' });
+            if (editandoId === id) {
+                limpiarFormulario();
+            }
         } catch (error) {
-            setProductos((prev) => prev.filter((item) => item.id !== id));
-            setModoLocal(true);
-            setMensajeAlerta({
-                tipo: 'warning',
-                texto: 'Backend no disponible: producto eliminado en estado local.',
-            });
-        }
-        if (editandoId === id) {
-            limpiarFormulario();
+            if (!error?.response) {
+                setProductos((prev) => prev.filter((item) => item.id !== id));
+                setModoLocal(true);
+                setMensajeAlerta({
+                    tipo: 'warning',
+                    texto: 'Backend no disponible: producto eliminado en estado local.',
+                });
+                if (editandoId === id) {
+                    limpiarFormulario();
+                }
+            } else {
+                mostrarErrorBackend(error);
+            }
         }
     };
 

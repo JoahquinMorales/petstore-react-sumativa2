@@ -669,4 +669,94 @@ describe('Suite de Pruebas Unitarias - PetStore SPA (Jest + RTL)', () => {
         ).toBeInTheDocument();
         expect(axios.post).not.toHaveBeenCalled();
     });
+
+    test('31. AdminPage no actualiza localmente y muestra alerta roja con mensaje real del backend ante 400, 401 o 403', async () => {
+        const iniciales = [
+            {
+                id: 1,
+                nombre: 'Arena para gatos',
+                precio: 10000,
+                stock: 5,
+                categoria: 'Gatos',
+                imagen: '/assets/arena_gatos.png',
+                descripcion: 'Arena eco',
+            },
+        ];
+        axios.get.mockResolvedValueOnce({ data: iniciales });
+        axios.post.mockRejectedValueOnce({
+            response: { status: 400, data: { error: 'El precio debe ser mayor a 0' } },
+        });
+        axios.put.mockRejectedValueOnce({
+            response: { status: 401, data: { error: 'No autorizado. Token Bearer faltante o invalido.' } },
+        });
+        axios.delete.mockRejectedValueOnce({
+            response: { status: 403, data: { error: 'Acceso denegado. Se requiere rol ADMIN.' } },
+        });
+
+        renderConRouter(<AdminPage />);
+        expect(await screen.findByText('Arena para gatos')).toBeInTheDocument();
+
+        // 400 al crear: no agrega el producto localmente y muestra alerta roja
+        fireEvent.change(screen.getByLabelText('Nombre'), {
+            target: { value: 'Collar nuevo' },
+        });
+        fireEvent.change(screen.getByLabelText('Precio (CLP)'), {
+            target: { value: '5000' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Crear producto' }));
+
+        const alerta400 = await screen.findByRole('alert');
+        expect(alerta400).toHaveClass('alert-danger');
+        expect(alerta400).toHaveTextContent('El precio debe ser mayor a 0');
+        expect(screen.queryByText('Collar nuevo')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('Operando con respaldo local porque el servidor backend no respondió.')
+        ).not.toBeInTheDocument();
+
+        // 401 al editar: no actualiza la fila localmente y muestra alerta roja
+        fireEvent.click(screen.getByRole('button', { name: 'Editar' }));
+        fireEvent.change(screen.getByLabelText('Nombre'), {
+            target: { value: 'Arena editada sin permiso' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+
+        const alerta401 = await screen.findByRole('alert');
+        expect(alerta401).toHaveClass('alert-danger');
+        expect(alerta401).toHaveTextContent('No autorizado. Token Bearer faltante o invalido.');
+        expect(screen.getByText('Arena para gatos')).toBeInTheDocument();
+        expect(screen.queryByText('Arena editada sin permiso')).not.toBeInTheDocument();
+
+        // 403 al eliminar: mantiene el producto en la tabla y muestra alerta roja
+        fireEvent.click(screen.getByRole('button', { name: 'Eliminar' }));
+
+        const alerta403 = await screen.findByRole('alert');
+        expect(alerta403).toHaveClass('alert-danger');
+        expect(alerta403).toHaveTextContent('Acceso denegado. Se requiere rol ADMIN.');
+        expect(screen.getByText('Arena para gatos')).toBeInTheDocument();
+    });
+
+    test('32. AdminPage ejecuta fallback local solo cuando no hay respuesta del servidor (!error.response)', async () => {
+        axios.get.mockRejectedValueOnce(new Error('Network Error'));
+        axios.post.mockRejectedValueOnce(new Error('Network Error'));
+
+        renderConRouter(<AdminPage />);
+
+        expect(
+            await screen.findByText('Operando con respaldo local porque el servidor backend no respondió.')
+        ).toBeInTheDocument();
+        expect(screen.getByText(listaProductos[0].nombre)).toBeInTheDocument();
+
+        fireEvent.change(screen.getByLabelText('Nombre'), {
+            target: { value: 'Snack natural' },
+        });
+        fireEvent.change(screen.getByLabelText('Precio (CLP)'), {
+            target: { value: '4500' },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Crear producto' }));
+
+        expect(await screen.findByText('Snack natural')).toBeInTheDocument();
+        expect(
+            screen.getByText('Backend no disponible: producto agregado en estado local.')
+        ).toBeInTheDocument();
+    });
 });
