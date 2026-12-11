@@ -2,51 +2,51 @@
 
 **Asignatura:** Desarrollo Fullstack II — Examen Final Transversal  
 **Proyecto:** PetStore (Plataforma E-Commerce de Productos Ecológicos para Mascotas)  
-**Stack Tecnológico:**  
-* **Frontend:** React 19, React-Bootstrap 2.10, React-Router DOM 6, Axios, Jest + React Testing Library (**30 pruebas unitarias**)  
-* **Backend:** Spring Boot 3.5.16, Maven, Lombok 1.18.46, Spring Data JPA, Hibernate SQLiteDialect, **SQLite**  
-
+**Fecha:** Diciembre 2026  
 **Equipo de Desarrollo:** Joaquín Morales, Benjamín Herrera, Sergio Moya, Oswalys Carmona  
-**Repositorio GitHub:** `https://github.com/JoahquinMorales/petstore-react-sumativa2`
+**Repositorio GitHub (Público):** `https://github.com/JoahquinMorales/petstore-react-sumativa2`
+
+**Stack Tecnológico Implementado:**
+* **Frontend:** React 19, React-Bootstrap 2.10, React-Router DOM 6, Axios, Jest + React Testing Library (**34 pruebas unitarias pasando**)
+* **Backend:** Spring Boot 3.5.16, Maven, Lombok 1.18.46, Spring Data JPA, Hibernate `SQLiteDialect`, **SQLite** (`petstore.db`)
 
 ---
 
-## Tabla de Contenidos
-1. [Sección 1: Interfaz y Validaciones (`IE1.1.2` y `IE1.2.2`)](#sección-1-interfaz-y-validaciones-ie112--5--y-ie122--5-)
-2. [Sección 2: Flujo de Trabajo Colaborativo (`IE1.3.2`)](#sección-2-flujo-de-trabajo-colaborativo-ie132--7-)
-3. [Sección 3: Arquitectura Backend y Persistencia (`IE3.1.2`)](#sección-3-arquitectura-backend-y-persistencia-ie312--10-)
-4. [Resumen de Evidencias y Capturas Requeridas](#anexo-checklist-de-capturas-antes-de-exportar-a-pdf)
+## Índice
+1. [Sección 1: Interfaz y Validaciones (`IE1.1.2 — 5 %` y `IE1.2.2 — 5 %`)](#sección-1-interfaz-y-validaciones-ie112--5--y-ie122--5-)
+2. [Sección 2: Flujo de Trabajo Colaborativo (`IE1.3.2 — 7 %`)](#sección-2-flujo-de-trabajo-colaborativo-ie132--7-)
+3. [Sección 3: Arquitectura Backend y Persistencia (`IE3.1.2 — 10 %`)](#sección-3-arquitectura-backend-y-persistencia-ie312--10-)
+4. [Anexo: Checklist de Capturas antes de Exportar a PDF](#anexo-checklist-de-capturas-antes-de-exportar-a-pdf)
 
 ---
 
 ## Sección 1: Interfaz y Validaciones (`IE1.1.2 — 5 %` y `IE1.2.2 — 5 %`)
 
-### 1.1 Maquetación semántica y diseño responsivo con React-Bootstrap (`IE1.1.2`)
+### 1.1 Maquetación semántica, Teoría del Color y diseño responsivo con React-Bootstrap (`IE1.1.2`)
 
-La aplicación SPA se diseñó aplicando **HTML5 semántico** y enfoque *mobile-first* mediante los componentes y el sistema de grillas de **React-Bootstrap**, complementado con variables CSS personalizadas en `src/index.css` (paleta corporativa verde bosque `#2D5A27`, acento ámbar `#E6A100` y tipografía `Plus Jakarta Sans`).
+La aplicación SPA fue construida bajo **HTML5 semántico** y diseño *mobile-first* con **React-Bootstrap**, aplicando un sistema de diseño editorial neutro basado en la **regla 60-30-10 de la Teoría del Color** (definida con variables CSS en `src/index.css`) y tipografía `Plus Jakarta Sans`:
 
-#### Estructura semántica principal (`src/App.js` y `src/components/Header.jsx`)
-* **`<header className="sticky-top pet-header">`:** barra de navegación superior fija con `<Navbar expand="lg">` que colapsa automáticamente en menú hamburguesa en dispositivos móviles. Agrupa los enlaces principales (`Catálogo`, `Contacto`), el menú desplegable de cuenta (`<NavDropdown>` con `Iniciar sesión`, `Panel Admin` y `Cerrar sesión`) y el indicador en vivo del carrito (`🛒 Carrito (N)`).
-* **`<main style={{ flex: 1 }}>`:** contenedor principal que renderiza dinámicamente la vista activa mediante `<Routes>` de `react-router-dom`, sin recargas de página.
-* **`<ToastContainer>` / `<Toast>`:** notificaciones flotantes en la esquina inferior derecha que confirman el agregado al carrito y se ocultan automáticamente a los 2,5 segundos sin desplazar el layout.
-* **`<footer className="pet-footer">`:** pie de página semántico fijado al fondo mediante Flexbox (`minHeight: '100vh'`, `flexDirection: 'column'`).
+* **60 % Base neutra cálida (Lino / Piedra `#ECE7DF`):** elimina el fondo blanco plano y aporta una estética orgánica acorde a productos ecológicos para mascotas.
+* **30 % Superficies y estructura (Alabastro `#F7F4EF`, Arena `#E2DBD0` y Espresso `#23201D`):** genera contraste tonal limpio entre el lienzo, la barra lateral de filtros, las tarjetas de producto y el pie de página.
+* **10 % Acentos complementarios naturales (Salvia Oliva `#4A5D4E` y Arcilla `#B86B43`):** resaltan precios, badges ecológicos, el carrito y los llamados a la acción principales.
 
-#### Sistema de grillas y adaptabilidad (`CatalogoPage.jsx`, `AdminPage.jsx`, `CarritoPage.jsx`)
-* **Catálogo de 30 productos (`src/pages/CatalogoPage.jsx`):**
-  * Barra de búsqueda, filtro por categoría y ordenamiento por precio organizados con `<Row className="g-3">` y columnas `<Col xs={12} md={6}>` + dos `<Col xs={12} sm={6} md={3}>`.
-  * Grilla de productos con `<Row className="g-4">` y `<Col xs={12} md={6} lg={4}>`, adaptándose automáticamente a **1 columna en móvil**, **2 columnas en tablet** y **3 columnas en escritorio**.
-* **Panel de Administración (`src/pages/AdminPage.jsx`):**
-  * Tarjetas KPI superiores (`Total de productos`, `Categorías activas`, `Unidades en stock`) en `<Col xs={12} sm={4}>`.
-  * Formulario CRUD en `<Col xs={12} lg={4}>` y tabla de inventario en `<Col xs={12} lg={8}>` usando `<Table responsive hover>` para desplazamiento horizontal limpio en móviles.
+#### Estructura semántica y reorganización de vistas
+* **`<header className="sticky-top pet-header">` (`src/components/Header.jsx`):** incorpora una franja superior de anuncio en tono Espresso y una barra `<Navbar expand="lg">` con efecto cristal translúcido (`backdrop-filter: blur`), enlaces principales (`Catálogo`, `Contacto`), menú desplegable de usuario (`<NavDropdown>` `👤 Cuenta` con acceso a `Iniciar sesión`, `Panel Admin` según rol y `Cerrar sesión`) y botón píldora `🛒 Carrito (N)`.
+* **`<main style={{ flex: 1 }}>` (`src/App.js`):** aloja las rutas SPA de `react-router-dom` (`/`, `/producto/:id`, `/carrito`, `/contacto`, `/login`, `/admin`), junto con un `<ToastContainer>` flotante en esquina inferior derecha que confirma las adiciones al carrito sin desplazar el contenido, y persistencia automática del carrito en `localStorage`.
+* **Catálogo en 2 columnas (`src/pages/CatalogoPage.jsx`):**
+  * **Split Hero Editorial (`<section className="pet-hero-split">`):** dividido en 2 columnas asimétricas (`<Col xs={12} lg={7}>` con propuesta de valor y métricas de los **30 productos** y 4 categorías; `<Col xs={12} lg={5}>` con tarjeta destacada del mes).
+  * **Sidebar lateral fijo + Grilla responsiva:** `<Col xs={12} lg={3}>` contiene un `<aside className="pet-sidebar pet-sidebar-sticky">` con buscador, filtro de categorías (selector y botones con contador por rubro) y ordenamiento por precio; `<Col xs={12} lg={9}>` despliega la grilla `<Row className="g-4">` con `<Col xs={12} md={6} lg={4}>` (**1 columna en móvil, 2 en tablet, 3 en escritorio**).
+* **Tarjetas de producto (`src/components/Producto.jsx`):** cada una de las 30 fichas presenta su propia imagen local dentro de un marco blanco limpio (`.pet-card-img-frame`), fila superior dedicada para badges de categoría y stock (`.pet-card-meta-row` sin superposición), precio formateado en CLP y botones `Agregar al carrito` y `Ver detalle`.
+* **Panel Admin y Carrito (`AdminPage.jsx`, `CarritoPage.jsx`):** utilizan tarjetas KPI (`<Col xs={12} sm={4}>`), grillas responsivas (`<Col xs={12} lg={4}>` + `<Col xs={12} lg={8}>`) y `<Table responsive hover>` para evitar desbordes horizontales en pantallas pequeñas.
+* **`<footer className="pet-footer">` (`src/App.js`):** pie de página multi-columna en 3 bloques (marca/misión, navegación rápida y equipo de desarrollo).
 
 ```jsx
-// src/pages/CatalogoPage.jsx — Grilla responsiva y barra de filtros en React-Bootstrap
-<div className="pet-filter-bar mb-4">
-  <Row className="g-3 align-items-center">
-    <Col xs={12} md={6}>
-      <Form.Label htmlFor="catalogo-busqueda" className="visually-hidden">
-        Buscar producto
-      </Form.Label>
+// src/pages/CatalogoPage.jsx — Estructura responsiva de 2 columnas (Sidebar + Grilla)
+<Row className="g-4 align-items-start">
+  {/* Columna izquierda: Sidebar sticky con filtros y ordenamiento */}
+  <Col xs={12} lg={3}>
+    <aside className="pet-sidebar pet-sidebar-sticky">
+      <h5 className="fw-bold mb-3">Filtrar tienda</h5>
       <Form.Control
         id="catalogo-busqueda"
         type="search"
@@ -55,61 +55,39 @@ La aplicación SPA se diseñó aplicando **HTML5 semántico** y enfoque *mobile-
         value={busqueda}
         onChange={(e) => setBusqueda(e.target.value)}
       />
-    </Col>
-    <Col xs={12} sm={6} md={3}>
-      <Form.Select
-        id="catalogo-categoria"
-        aria-label="Filtrar por categoría"
-        value={categoriaSeleccionada}
-        onChange={(e) => setCategoriaSeleccionada(e.target.value)}
-      >
-        {categorias.map((cat) => (
-          <option key={cat} value={cat}>
-            {cat === 'Todas' ? 'Todas las categorías' : cat}
-          </option>
-        ))}
-      </Form.Select>
-    </Col>
-    <Col xs={12} sm={6} md={3}>
-      <Form.Select
-        id="catalogo-orden"
-        aria-label="Ordenar por precio"
-        value={ordenPrecio}
-        onChange={(e) => setOrdenPrecio(e.target.value)}
-      >
-        <option value="destacados">Ordenar: Destacados</option>
-        <option value="menor">Precio: Menor a mayor</option>
-        <option value="mayor">Precio: Mayor a menor</option>
-      </Form.Select>
-    </Col>
-  </Row>
-</div>
+      {/* Selector y botones de categoría + ordenamiento por precio */}
+    </aside>
+  </Col>
 
-<Row className="g-4">
-  {productosFiltrados.map((producto) => (
-    <Col key={producto.id} xs={12} md={6} lg={4}>
-      <Producto producto={producto} onAgregarAlCarrito={onAgregarAlCarrito} />
-    </Col>
-  ))}
+  {/* Columna derecha: Grilla responsiva col-12 / md-6 / lg-4 */}
+  <Col xs={12} lg={9}>
+    <Row className="g-4">
+      {productosFiltrados.map((producto) => (
+        <Col key={producto.id} xs={12} md={6} lg={4}>
+          <Producto producto={producto} onAgregarAlCarrito={onAgregarAlCarrito} />
+        </Col>
+      ))}
+    </Row>
+  </Col>
 </Row>
 ```
 
-> **[INSERTAR CAPTURA 1]:** Vista del catálogo en escritorio (3 columnas con buscador/filtros) y vista móvil desde DevTools (`Ctrl + Shift + M`, 1 columna y menú hamburguesa).
+> **[INSERTAR CAPTURA 1]:** Vista del catálogo en escritorio (Split Hero + Sidebar izquierdo + grilla de 3 columnas) y vista móvil desde DevTools (`Ctrl + Shift + M`, 1 columna y menú hamburguesa).
 
 ---
 
 ### 1.2 Validación de formularios en JavaScript (`IE1.2.2`)
 
-Todos los formularios de la plataforma (**Contacto**, **Login** y **Administración CRUD**) desactivan la validación nativa genérica (`<Form noValidate onSubmit={handleSubmit}>`) para implementar **validaciones controladas en JavaScript** con:
-1. **Etiquetas asociadas (`label`):** cada `<Form.Label htmlFor="...">` se vincula explícitamente al `id` del `<Form.Control>` para accesibilidad y soporte de lectores de pantalla.
-2. **Atributos de apoyo:** `autoComplete` (`name`, `email`, `current-password`, `off`), `type` semántico (`email`, `password`, `number`) y `placeholder` descriptivos.
-3. **Estados controlados (`useState`):** el valor de cada campo y el objeto `errores` se gestionan en el estado de React.
-4. **Mensajes de error específicos:** se muestran en tiempo real bajo cada campo inválido usando `isInvalid={Boolean(errores.campo)}` y `<Form.Control.Feedback type="invalid">`.
+Los tres formularios de la aplicación (**Contacto**, **Login** y **Panel Admin CRUD**) desactivan la validación nativa del navegador (`<Form noValidate onSubmit={handleSubmit}>`) para implementar validación controlada en JavaScript cumpliendo con:
+1. **Etiquetas asociadas (`label`):** vínculo explícito entre `<Form.Label htmlFor="...">` e `id` del `<Form.Control>`.
+2. **Atributos de apoyo:** `autoComplete` (`name`, `email`, `current-password`, `off`), `type` semántico (`email`, `password`, `number`) y `placeholder` orientativos.
+3. **Estados controlados (`useState`):** cada input controla su `value` y `onChange`, junto a un estado `errores` por campo.
+4. **Feedback visual accesible:** `isInvalid={Boolean(errores.campo)}` y `<Form.Control.Feedback type="invalid">` mostrando mensajes claros y específicos.
 
 #### A) Formulario de Contacto (`src/pages/ContactoPage.jsx`)
 
 ```jsx
-// Estados controlados para los campos, errores de validación y confirmación
+// Estados controlados de campos, errores de validación y alerta de confirmación
 const [nombre, setNombre] = useState('');
 const [email, setEmail] = useState('');
 const [mensaje, setMensaje] = useState('');
@@ -121,7 +99,7 @@ const handleSubmit = (e) => {
   const nuevosErrores = {};
   let valido = true;
 
-  // Regla 1: Nombre obligatorio y máximo 100 caracteres
+  // 1. Nombre obligatorio y longitud máxima de 100 caracteres
   if (nombre.trim().length < 1) {
     nuevosErrores.nombre = 'El campo no puede estar vacío.';
     valido = false;
@@ -130,7 +108,7 @@ const handleSubmit = (e) => {
     valido = false;
   }
 
-  // Regla 2: Correo electrónico obligatorio con formato válido (RegExp)
+  // 2. Correo electrónico obligatorio con validación de formato mediante RegExp
   const formatoEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (email.trim().length < 1) {
     nuevosErrores.email = 'El campo no puede estar vacío.';
@@ -140,7 +118,7 @@ const handleSubmit = (e) => {
     valido = false;
   }
 
-  // Regla 3: Mensaje obligatorio y máximo 500 caracteres
+  // 3. Mensaje obligatorio y máximo 500 caracteres
   if (mensaje.trim().length < 1) {
     nuevosErrores.mensaje = 'El campo no puede estar vacío.';
     valido = false;
@@ -163,9 +141,9 @@ const handleSubmit = (e) => {
 ```
 
 ```jsx
-// Asociación de label + id, autoComplete, placeholder y feedback de error
+// Ejemplo de campo con label asociado, autoComplete, placeholder y feedback de error
 <Form.Group className="mb-3">
-  <Form.Label htmlFor="contacto-email" className="fw-bold" style={{ color: '#2D5A27' }}>
+  <Form.Label htmlFor="contacto-email" className="fw-bold" style={{ color: '#23201D' }}>
     Correo electrónico
   </Form.Label>
   <Form.Control
@@ -182,17 +160,13 @@ const handleSubmit = (e) => {
 </Form.Group>
 ```
 
-#### B) Formulario de Login (`src/pages/LoginPage.jsx`) y CRUD de Productos (`src/pages/AdminPage.jsx`)
+#### B) Validaciones en Login (`LoginPage.jsx`) y CRUD de Productos (`AdminPage.jsx`)
 
-* **Login (`/login`):** valida correo con expresión regular y contraseña mínima de 4 caracteres antes de invocar `POST /api/auth/login` mediante Axios, utilizando `autoComplete="email"` y `autoComplete="current-password"`.
-* **Panel Admin (`/admin`):** valida antes de enviar `POST`/`PUT` a `/api/productos`:
-  * `nombre`: obligatorio y mínimo 2 caracteres.
-  * `precio`: numérico y estrictamente mayor a `0`.
-  * `stock`: número entero mayor o igual a `0` (`Number.isInteger(stockNum) && stockNum >= 0`).
-  * `imagen`: ruta o URL obligatoria.
+* **Login (`/login`):** valida correo electrónico válido y contraseña mínima de 4 caracteres antes de ejecutar `POST /api/auth/login` con Axios; utiliza `autoComplete="email"` y `autoComplete="current-password"`.
+* **Panel Admin (`/admin`):** valida nombre (mínimo 2 caracteres), precio numérico `> 0`, stock entero `>= 0` (`Number.isInteger`) e imagen obligatoria antes de enviar `POST` o `PUT` a `/api/productos`. Además, diferencia errores reales del servidor (`400`, `401`, `403`, mostrando alerta roja sin alterar el estado) de fallos de conexión (`!error.response`).
 
 ```jsx
-// src/pages/AdminPage.jsx — Validación previa al envío CRUD por Axios
+// src/pages/AdminPage.jsx — Validación controlada previa a la petición Axios
 const validarFormulario = () => {
   const nuevosErrores = {};
 
@@ -221,28 +195,32 @@ const validarFormulario = () => {
 };
 ```
 
-> **[INSERTAR CAPTURA 2]:** Formulario de Contacto (`/contacto`) y/o Panel Admin (`/admin`) mostrando los mensajes de error en rojo debajo de los campos inválidos.
+> **[INSERTAR CAPTURA 2]:** Formulario de `/contacto` o `/admin` evidenciando los mensajes de error en rojo debajo de los campos inválidos.
 
 ---
 
 ## Sección 2: Flujo de Trabajo Colaborativo (`IE1.3.2 — 7 %`)
 
-El proyecto se gestiona en un **monorepo colaborativo público en GitHub** (`https://github.com/JoahquinMorales/petstore-react-sumativa2`) con **4 colaboradores activos** (`JoahquinMorales`, `bherrera01`, y el resto del equipo), organizando el frontend React en la raíz y el backend Spring Boot en `backend/`.
+El proyecto se organiza en un **monorepo colaborativo público en GitHub** (`https://github.com/JoahquinMorales/petstore-react-sumativa2`) con **4 colaboradores activos**, separando claramente el frontend React en la raíz (`src/`, `public/`) y el backend Spring Boot en `backend/`.
 
-### 2.1 Estrategia de ramas y buenas prácticas
+### 2.1 Estrategia de ramas, commits significativos y resolución de Pull Requests
 
-1. **Rama principal (`main`):** contiene la versión estable e integrada del proyecto lista para ejecutar y evaluar.
-2. **Ramas de trabajo:** los cambios de mayor alcance (actualización del entorno Java, integración Fullstack con Spring Boot + SQLite, mejoras visuales y ampliación de la suite de tests) se desarrollaron en una rama paralela (`appmod/java-upgrade-20261210134812`) para no afectar directamente a `main`.
-3. **Resolución de conflictos y Pull Requests:** al comparar la rama de trabajo contra `main`, se detectó un conflicto en `README.md` (editado en paralelo en `main`). Se resolvió integrando `origin/main` en la rama de trabajo (`git merge origin/main -X ours`), se publicó el commit actualizado y se completó el **Pull Request** hacia `main` mediante revisión y *merge*.
-4. **Control de archivos excluidos (`.gitignore`):** se excluyen carpetas pesadas y artefactos generados (`node_modules/`, `build/`, `coverage/`, `backend/target*`, `backend/petstore.db`, `entregables_zip/`) para mantener un repositorio liviano y auditable.
+1. **Rama principal (`main`):** mantiene la versión estable e integrada para todo el equipo y la evaluación final.
+2. **Desarrollo en ramas y Pull Requests:** las mejoras mayores de arquitectura Java, integración Fullstack, documentación y dependencias se trabajaron en una rama paralela (`appmod/java-upgrade-20261210134812`) y se integraron a `main` mediante **3 Pull Requests fusionados (`PR #1`, `PR #2`, `PR #3`)**.
+3. **Resolución de conflictos:** durante el PR #1 se resolvió un conflicto real en `README.md` mediante `git merge origin/main -X ours`, manteniendo el historial trazable sin sobrescribir aportes de otros integrantes.
+4. **Aportes colaborativos con commits descriptivos:**
+   * `JoahquinMorales`: integración Fullstack, sincronización de las 23 imágenes nuevas en `DataInitializer.java`, rediseño editorial 60-30-10 y limpieza final de archivos sin uso.
+   * `bherrera01`: incorporación de las 23 imágenes individuales de productos en `public/assets/` y configuración de `pom.xml` / `.vscode/launch.json`.
+   * `NA-D3` (Sergio Moya): manejo real de errores `400`/`401`/`403` en `AdminPage.jsx`, integración de `POST /api/auth/logout`, persistencia del carrito en `localStorage` y ampliación de la suite a **34 pruebas unitarias en Jest**.
+5. **Higiene del repositorio (`.gitignore`):** excluye `node_modules/`, `build/`, `coverage/`, `backend/target*`, `backend/petstore.db` y `entregables_zip/`, y se eliminaron archivos temporales o de plantilla sin uso (`src/App.css`, `src/logo.svg`, `.github/modernize`, `backend/target-java25-validation`).
 
 ### 2.2 Evidencias del repositorio GitHub
 
-> **[INSERTAR CAPTURA 3]:** Vista principal del repositorio en GitHub mostrando `Public`, las carpetas `src/` y `backend/`, y la sección **Contributors (4)**.
+> **[INSERTAR CAPTURA 3]:** Portada del repositorio en GitHub mostrando estado `Public`, estructura `src/` + `backend/` y sección **Contributors (4)**.
 >
-> **[INSERTAR CAPTURA 4]:** Historial de commits (`Commits`) evidenciando mensajes descriptivos y aportes del equipo.
+> **[INSERTAR CAPTURA 4]:** Historial de commits (`Commits`) mostrando los aportes y mensajes descriptivos de los distintos integrantes del equipo.
 >
-> **[INSERTAR CAPTURA 5]:** Pestaña `Pull requests` mostrando el Pull Request creado y fusionado (*Merged*) hacia `main` junto con la vista de ramas (`Branches`).
+> **[INSERTAR CAPTURA 5]:** Pestaña `Pull requests -> Closed` mostrando los Pull Requests fusionados (*Merged*) hacia `main` y la vista de ramas (`Branches`).
 
 ---
 
@@ -250,7 +228,7 @@ El proyecto se gestiona en un **monorepo colaborativo público en GitHub** (`htt
 
 ### 3.1 Arquitectura en capas en Spring Boot
 
-El backend está estructurado con **Maven** y **Spring Boot 3.5.16**, aplicando separación estricta de responsabilidades en 5 paquetes:
+El backend fue desarrollado con **Maven** y **Spring Boot 3.5.16**, aplicando separación en capas desacopladas dentro del paquete `com.petstore.backend`:
 
 ```mermaid
 flowchart LR
@@ -261,28 +239,28 @@ flowchart LR
     Repository --> SQLite[("SQLite: backend/petstore.db")]
 ```
 
-| Capa / Paquete | Clases principales | Responsabilidad |
+| Capa (`com.petstore.backend.*`) | Clases | Responsabilidad |
 | :--- | :--- | :--- |
-| **Configuración (`config`)** | `WebConfig`, `AuthInterceptor`, `DataInitializer` | Configura CORS para `http://localhost:3000`, intercepta escrituras (`POST`/`PUT`/`DELETE`) validando token Bearer + rol `ADMIN`, y precarga automáticamente **30 productos** y **2 usuarios** (`ADMIN` y `CLIENTE`) en SQLite al arrancar. |
-| **Controladores (`controller`)** | `ProductoController`, `AuthController` | Exponen los endpoints REST `/api/productos` (`GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}`) y `/api/auth` (`POST /login`, `POST /logout`) con códigos HTTP estándar (`200`, `201`, `400`, `401`, `403`, `404`). |
-| **Servicios (`service`)** | `ProductoService`, `AuthService` | Lógica de negocio del inventario (valores por defecto de stock/categoría, actualización segura) y autenticación con emisión/validación de tokens firmados con **HMAC-SHA256**. |
-| **Repositorios (`repository`)** | `ProductoRepository`, `UsuarioRepository` | Extienden `JpaRepository<T, Long>` para persistencia automática sin SQL manual, más consultas derivadas como `Optional<Usuario> findByEmail(String email)`. |
-| **Modelo (`model`)** | `Producto`, `Usuario` | Entidades JPA mapeadas a las tablas `productos` y `usuarios` de SQLite usando anotaciones **Lombok**. |
+| **`config`** | `WebConfig`, `AuthInterceptor`, `DataInitializer` | Configura CORS para `http://localhost:3000`, intercepta escrituras (`POST`/`PUT`/`DELETE`) validando token Bearer + rol `ADMIN`, y precarga automáticamente **30 productos** (con sus 30 imágenes sincronizadas) y **2 usuarios** (`ADMIN` y `CLIENTE`) en SQLite. |
+| **`controller`** | `ProductoController`, `AuthController` | Endpoints REST `/api/productos` (`GET`, `GET /{id}`, `POST`, `PUT /{id}`, `DELETE /{id}`) y `/api/auth` (`POST /login`, `POST /logout`) con respuestas HTTP estándar (`200`, `201`, `400`, `401`, `403`, `404`). |
+| **`service`** | `ProductoService`, `AuthService` | Lógica de negocio del CRUD (valores por defecto y actualización controlada) y seguridad con tokens firmados con **HMAC-SHA256**, extracción de rol y cierre de sesión. |
+| **`repository`** | `ProductoRepository`, `UsuarioRepository` | Extienden `JpaRepository<T, Long>` para persistencia automática con Spring Data JPA y consulta derivada `findByEmail(String email)`. |
+| **`model`** | `Producto`, `Usuario` | Entidades JPA mapeadas a las tablas `productos` y `usuarios` de SQLite con anotaciones **Lombok**. |
 
 ---
 
-### 3.2 Mapeo objeto-relacional (JPA) y uso de Lombok
+### 3.2 Mapeo objeto-relacional (JPA) y anotaciones Lombok
 
-Las entidades emplean anotaciones de **Jakarta Persistence (JPA)** para el mapeo relacional y **Lombok** (`1.18.46`) para eliminar código repetitivo (*getters*, *setters*, constructores, `equals`, `hashCode`, `toString` y patrón *Builder*):
+Las entidades emplean **Jakarta Persistence (JPA)** para el mapeo relacional y **Lombok 1.18.46** para reducir el código repetitivo (*getters*, *setters*, constructores, `equals`, `hashCode`, `toString`, patrón *Builder* e inyección por constructor mediante `@RequiredArgsConstructor`):
 
 ```java
 // backend/src/main/java/com/petstore/backend/model/Producto.java
 @Entity
 @Table(name = "productos")
-@Data                // Lombok: getters, setters, toString, equals y hashCode
-@NoArgsConstructor   // Lombok: constructor vacío requerido por JPA/Hibernate
-@AllArgsConstructor  // Lombok: constructor con todos los campos
-@Builder             // Lombok: patrón Builder usado en DataInitializer
+@Data                // Lombok: genera getters, setters, toString, equals y hashCode
+@NoArgsConstructor   // Lombok: constructor sin argumentos exigido por JPA/Hibernate
+@AllArgsConstructor  // Lombok: constructor completo
+@Builder             // Lombok: patrón Builder utilizado en DataInitializer
 public class Producto {
 
     @Id
@@ -311,22 +289,22 @@ public class Producto {
 }
 ```
 
-De forma análoga, `Usuario.java` mapea la tabla `usuarios` con clave única en `email` (`@Column(nullable = false, unique = true)`) y campo `rol` (`ADMIN` / `CLIENTE`), mientras que los controladores y servicios utilizan `@RequiredArgsConstructor` de Lombok para inyección de dependencias por constructor.
+De igual manera, `Usuario.java` mapea la tabla `usuarios` con restricción única en `email` (`@Column(nullable = false, unique = true)`) y campo `rol` (`ADMIN` / `CLIENTE`).
 
 ---
 
 ### 3.3 Seguridad REST y Control de Acceso
 
-* **`AuthService.java`:** valida credenciales contra la tabla `usuarios` en SQLite y genera un token firmado con **HMAC-SHA256** (`Base64(email|rol|timestamp).firma`).
-* **`AuthInterceptor.java`:** permite lecturas públicas (`GET` / `OPTIONS`) en `/api/productos` y protege `POST`, `PUT` y `DELETE`:
-  * Si falta el header `Authorization: Bearer <token>` o la firma es inválida → devuelve **`401 Unauthorized`**.
-  * Si el token es válido pero el rol no es `ADMIN` (por ejemplo, `CLIENTE`) → devuelve **`403 Forbidden`**.
+* **`AuthService.java`:** valida credenciales en SQLite y emite un token firmado con **HMAC-SHA256** (`Base64(email|rol|timestamp).firma`). Además expone `obtenerRol(token)` y `cerrarSesion(token)` para invalidar sesiones activas.
+* **`AuthInterceptor.java`:** permite lecturas públicas (`GET` / `OPTIONS`) en `/api/productos`, pero exige autenticación y rol `ADMIN` para `POST`, `PUT` y `DELETE`:
+  * Token ausente o inválido → **`401 Unauthorized`**.
+  * Token válido con rol distinto de `ADMIN` (ej. `CLIENTE`) → **`403 Forbidden`**.
 
 ---
 
 ### 3.4 Configuración de la base de datos SQLite
 
-En `backend/pom.xml` se declararon las dependencias `spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `lombok`, `sqlite-jdbc` (`3.46.1.3`) y `hibernate-community-dialects`. En `backend/src/main/resources/application.properties` se configuró la conexión persistente hacia `petstore.db`:
+En `backend/pom.xml` se configuraron `spring-boot-starter-web`, `spring-boot-starter-data-jpa`, `lombok`, `sqlite-jdbc` (`3.46.1.3`) y `hibernate-community-dialects`. La conexión persistente a `petstore.db` se define en `backend/src/main/resources/application.properties`:
 
 ```properties
 # Puerto del servidor embebido Tomcat
@@ -344,21 +322,21 @@ spring.jpa.show-sql=true
 spring.jpa.properties.hibernate.format_sql=true
 ```
 
-* `spring.datasource.hikari.maximum-pool-size=1` evita bloqueos de escritura concurrente propios de SQLite.
-* `spring.jpa.hibernate.ddl-auto=update` crea y actualiza automáticamente las tablas `productos` y `usuarios` a partir de las entidades JPA.
-* `DataInitializer` (`CommandLineRunner`) garantiza que al iniciar el servidor se precarguen los 30 productos ecológicos y las 2 cuentas de prueba sin duplicar registros existentes.
+* `hikari.maximum-pool-size=1` previene bloqueos de escritura concurrente en SQLite.
+* `ddl-auto=update` sincroniza automáticamente el esquema de tablas desde las entidades JPA.
+* `DataInitializer` (`CommandLineRunner`) asegura la precarga de los **30 productos** con sus imágenes actualizadas y las 2 cuentas (`admin@petstore.cl` / `admin123` y `cliente@petstore.cl` / `cliente123`) sin duplicar registros existentes.
 
-> **[INSERTAR CAPTURA 6]:** Terminal mostrando Spring Boot iniciado (`Tomcat started on port 8080`) junto con la respuesta JSON de `GET http://localhost:8080/api/productos` o el contenido de las tablas `productos` y `usuarios` en `petstore.db`.
+> **[INSERTAR CAPTURA 6]:** Consola de Spring Boot iniciando en puerto 8080 (`Tomcat started on port 8080`) junto con la respuesta JSON de `GET http://localhost:8080/api/productos` o el contenido de `petstore.db`.
 
 ---
 
 ## Anexo: Checklist de Capturas antes de Exportar a PDF
 
-Antes de exportar este documento a **PDF** (desde Word, Google Docs o la extensión *Markdown PDF* de VS Code), reemplaza los 6 bloques `[INSERTAR CAPTURA X]` con:
+Copia este documento a **Word** o **Google Docs** (o expórtalo con *Markdown PDF* en VS Code), agrega una portada y reemplaza los 6 espacios `[INSERTAR CAPTURA X]`:
 
-1. **Captura 1 (Sección 1.1):** Catálogo en escritorio (3 columnas) + vista móvil en DevTools (1 columna y menú hamburguesa).
-2. **Captura 2 (Sección 1.2):** Formulario de `/contacto` o `/admin` mostrando los errores de validación en rojo.
-3. **Captura 3 (Sección 2.2):** Portada del repo en GitHub (`Public`, carpetas `src/` y `backend/`, `4 Contributors`).
+1. **Captura 1 (Sección 1.1):** Catálogo en escritorio (Split Hero + Sidebar + 3 columnas) y vista móvil en DevTools (1 columna + menú hamburguesa).
+2. **Captura 2 (Sección 1.2):** Formulario `/contacto` o `/admin` mostrando los errores de validación en rojo.
+3. **Captura 3 (Sección 2.2):** Portada del repositorio GitHub (`Public`, `src/`, `backend/`, `Contributors 4`).
 4. **Captura 4 (Sección 2.2):** Historial de commits en GitHub (`Commits`).
-5. **Captura 5 (Sección 2.2):** Pull Request fusionado (*Merged*) en GitHub (`Pull requests -> Closed`).
-6. **Captura 6 (Sección 3.4):** Consola de Spring Boot en puerto 8080 + respuesta de `http://localhost:8080/api/productos` (o visor de `petstore.db`).
+5. **Captura 5 (Sección 2.2):** Pull Requests fusionados (*Merged*) en GitHub (`Pull requests -> Closed`).
+6. **Captura 6 (Sección 3.4):** Consola de Spring Boot en puerto 8080 + respuesta JSON de `http://localhost:8080/api/productos` (o tablas de `petstore.db`).
