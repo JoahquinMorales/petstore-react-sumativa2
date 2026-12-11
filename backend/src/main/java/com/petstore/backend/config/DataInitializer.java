@@ -4,8 +4,10 @@ import com.petstore.backend.model.Producto;
 import com.petstore.backend.model.Usuario;
 import com.petstore.backend.repository.ProductoRepository;
 import com.petstore.backend.repository.UsuarioRepository;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
@@ -86,7 +88,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(32990.0)
                         .categoria("Perros")
                         .stock(22)
-                        .imagenUrl("/assets/comida_perros.png")
+                        .imagenUrl("/assets/comida_organica_perros.png")
                         .build(),
                 Producto.builder()
                         .nombre("Arena vegetal biodegradable")
@@ -94,7 +96,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(14500.0)
                         .categoria("Gatos")
                         .stock(30)
-                        .imagenUrl("/assets/arena_gatos.png")
+                        .imagenUrl("/assets/arena_biodegradable_gatos.png")
                         .build(),
                 Producto.builder()
                         .nombre("Cama ortopedica Eco XL")
@@ -102,7 +104,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(28990.0)
                         .categoria("Perros")
                         .stock(9)
-                        .imagenUrl("/assets/cama_perros1.png")
+                        .imagenUrl("/assets/cama_ortop\u00e9dica.png")
                         .build(),
                 Producto.builder()
                         .nombre("Snack natural de heno y hierbas")
@@ -110,7 +112,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(8990.0)
                         .categoria("Pequenas Mascotas")
                         .stock(35)
-                        .imagenUrl("/assets/comida_conejo.png")
+                        .imagenUrl("/assets/snack_natural.png")
                         .build(),
                 Producto.builder()
                         .nombre("Alimento salmon y arroz para gatos")
@@ -118,7 +120,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(41990.0)
                         .categoria("Gatos")
                         .stock(14)
-                        .imagenUrl("/assets/comida_gatos.png")
+                        .imagenUrl("/assets/alimento_salmon.png")
                         .build(),
                 Producto.builder()
                         .nombre("Alimento cachorro razas pequenas (5 kg)")
@@ -126,7 +128,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(24990.0)
                         .categoria("Perros")
                         .stock(19)
-                        .imagenUrl("/assets/comida_perros.png")
+                        .imagenUrl("/assets/comida_perro_raza_peque\u00f1a.png")
                         .build(),
                 Producto.builder()
                         .nombre("Alimento senior control de peso perros")
@@ -134,7 +136,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(36500.0)
                         .categoria("Perros")
                         .stock(11)
-                        .imagenUrl("/assets/comida_perros.png")
+                        .imagenUrl("/assets/alimento_perro_control_peso.png")
                         .build(),
                 Producto.builder()
                         .nombre("Cama nido termica antiestres")
@@ -142,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(22990.0)
                         .categoria("Perros")
                         .stock(16)
-                        .imagenUrl("/assets/cama_perros1.png")
+                        .imagenUrl("/assets/cama_nido_termica.png")
                         .build(),
                 Producto.builder()
                         .nombre("Colchoneta impermeable de viaje eco")
@@ -150,7 +152,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(18500.0)
                         .categoria("Perros")
                         .stock(21)
-                        .imagenUrl("/assets/cama_perros1.png")
+                        .imagenUrl("/assets/colchoneta_impermeable.png")
                         .build(),
                 Producto.builder()
                         .nombre("Alimento gatos indoor control de bolas de pelo")
@@ -158,7 +160,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(38990.0)
                         .categoria("Gatos")
                         .stock(17)
-                        .imagenUrl("/assets/comida_gatos.png")
+                        .imagenUrl("/assets/control_bolas_de_pelo.png")
                         .build(),
                 Producto.builder()
                         .nombre("Alimento gatitos primera edad (3 kg)")
@@ -166,7 +168,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(21990.0)
                         .categoria("Gatos")
                         .stock(24)
-                        .imagenUrl("/assets/comida_gatos.png")
+                        .imagenUrl("/assets/alimento_gatos_primera_edad.png")
                         .build(),
                 Producto.builder()
                         .nombre("Arena de silice ecologica sin polvo")
@@ -174,7 +176,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(16990.0)
                         .categoria("Gatos")
                         .stock(28)
-                        .imagenUrl("/assets/arena_gatos.png")
+                        .imagenUrl("/assets/arena_silice_gatos.png")
                         .build(),
                 Producto.builder()
                         .nombre("Arena aglomerante lavanda natural (12 kg)")
@@ -182,7 +184,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(19500.0)
                         .categoria("Gatos")
                         .stock(15)
-                        .imagenUrl("/assets/arena_gatos.png")
+                        .imagenUrl("/assets/arena_aglomerante.png")
                         .build(),
                 Producto.builder()
                         .nombre("Acuario panoramico LED 40 litros")
@@ -190,7 +192,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(74990.0)
                         .categoria("Acuario y Reptiles")
                         .stock(6)
-                        .imagenUrl("/assets/pecera_tortuga.png")
+                        .imagenUrl("/assets/acuario_led.png")
                         .build(),
                 Producto.builder()
                         .nombre("Terrario compacto para reptiles pequenos")
@@ -198,7 +200,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(62000.0)
                         .categoria("Acuario y Reptiles")
                         .stock(7)
-                        .imagenUrl("/assets/pecera_tortuga.png")
+                        .imagenUrl("/assets/terrario_reptiles_peque\u00f1os.png")
                         .build(),
                 Producto.builder()
                         .nombre("Termocalefactor digital sumergible 100W")
@@ -206,7 +208,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(23990.0)
                         .categoria("Acuario y Reptiles")
                         .stock(13)
-                        .imagenUrl("/assets/calentador_pecera.png")
+                        .imagenUrl("/assets/termocalefactor.png")
                         .build(),
                 Producto.builder()
                         .nombre("Calentador compacto para nano acuarios 25W")
@@ -214,7 +216,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(12990.0)
                         .categoria("Acuario y Reptiles")
                         .stock(19)
-                        .imagenUrl("/assets/calentador_pecera.png")
+                        .imagenUrl("/assets/calentador_25w.png")
                         .build(),
                 Producto.builder()
                         .nombre("Jaula modular doble nivel para cobayas")
@@ -222,7 +224,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(98000.0)
                         .categoria("Pequenas Mascotas")
                         .stock(4)
-                        .imagenUrl("/assets/jaula_conejos.png")
+                        .imagenUrl("/assets/jaula_cobayas.png")
                         .build(),
                 Producto.builder()
                         .nombre("Corral plegable eco para conejos y hurones")
@@ -230,7 +232,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(45990.0)
                         .categoria("Pequenas Mascotas")
                         .stock(10)
-                        .imagenUrl("/assets/jaula_conejos.png")
+                        .imagenUrl("/assets/corral_plegable.png")
                         .build(),
                 Producto.builder()
                         .nombre("Heno Timothy organico prensado (2 kg)")
@@ -238,7 +240,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(13990.0)
                         .categoria("Pequenas Mascotas")
                         .stock(32)
-                        .imagenUrl("/assets/comida_conejo.png")
+                        .imagenUrl("/assets/heno_timothy.png")
                         .build(),
                 Producto.builder()
                         .nombre("Pellets nutritivos para cobayas con vitamina C")
@@ -246,7 +248,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(15990.0)
                         .categoria("Pequenas Mascotas")
                         .stock(26)
-                        .imagenUrl("/assets/comida_conejo.png")
+                        .imagenUrl("/assets/pellet_cobayas.png")
                         .build(),
                 Producto.builder()
                         .nombre("Alimento hipoalergenico cordero y arroz perros")
@@ -254,7 +256,7 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(44990.0)
                         .categoria("Perros")
                         .stock(12)
-                        .imagenUrl("/assets/comida_perros.png")
+                        .imagenUrl("/assets/alimento_cordero_arroz.png")
                         .build(),
                 Producto.builder()
                         .nombre("Arena de tofu natural soluble en agua (6 L)")
@@ -262,20 +264,26 @@ public class DataInitializer implements CommandLineRunner {
                         .precio(15500.0)
                         .categoria("Gatos")
                         .stock(27)
-                        .imagenUrl("/assets/arena_gatos.png")
+                        .imagenUrl("/assets/arena_tofu.png")
                         .build()
         );
 
-        Set<String> nombresExistentes = productoRepository.findAll().stream()
-                .map(Producto::getNombre)
-                .collect(Collectors.toSet());
+        Map<String, Producto> existentesPorNombre = productoRepository.findAll().stream()
+                .collect(Collectors.toMap(Producto::getNombre, Function.identity(), (a, b) -> a));
 
-        List<Producto> faltantes = catalogoBase.stream()
-                .filter(p -> !nombresExistentes.contains(p.getNombre()))
-                .toList();
+        List<Producto> porGuardar = new ArrayList<>();
+        for (Producto base : catalogoBase) {
+            Producto existente = existentesPorNombre.get(base.getNombre());
+            if (existente == null) {
+                porGuardar.add(base);
+            } else if (base.getImagenUrl() != null && !base.getImagenUrl().equals(existente.getImagenUrl())) {
+                existente.setImagenUrl(base.getImagenUrl());
+                porGuardar.add(existente);
+            }
+        }
 
-        if (!faltantes.isEmpty()) {
-            productoRepository.saveAll(faltantes);
+        if (!porGuardar.isEmpty()) {
+            productoRepository.saveAll(porGuardar);
         }
 
         if (usuarioRepository.findByEmail("admin@petstore.cl").isEmpty()) {
