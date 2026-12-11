@@ -53,7 +53,7 @@ function ContactoPage() {
     return (
         <Container className="my-5" id="contacto" style={{ maxWidth: '720px' }}>
             <div className="mb-4">
-                <h2 className="mb-1" style={{ color: '#2D5A27', fontWeight: 800 }}>
+                <h2 className="mb-1" style={{ color: '#23201D', fontWeight: 800 }}>
                     Contáctanos
                 </h2>
                 <p className="text-muted mb-0">
@@ -70,10 +70,10 @@ function ContactoPage() {
             <Form
                 noValidate
                 onSubmit={handleSubmit}
-                className="p-4 p-md-5 pet-surface-card"
+                className="p-4 p-md-5 pet-surface-card pet-fade-up"
             >
                 <Form.Group className="mb-3">
-                    <Form.Label htmlFor="contacto-nombre" className="fw-bold" style={{ color: '#2D5A27' }}>
+                    <Form.Label htmlFor="contacto-nombre" className="fw-bold" style={{ color: '#23201D' }}>
                         Nombre completo
                     </Form.Label>
                     <Form.Control
@@ -90,7 +90,7 @@ function ContactoPage() {
                 </Form.Group>
 
                 <Form.Group className="mb-3">
-                    <Form.Label htmlFor="contacto-email" className="fw-bold" style={{ color: '#2D5A27' }}>
+                    <Form.Label htmlFor="contacto-email" className="fw-bold" style={{ color: '#23201D' }}>
                         Correo electrónico
                     </Form.Label>
                     <Form.Control
@@ -107,7 +107,7 @@ function ContactoPage() {
                 </Form.Group>
 
                 <Form.Group className="mb-4">
-                    <Form.Label htmlFor="contacto-mensaje" className="fw-bold" style={{ color: '#2D5A27' }}>
+                    <Form.Label htmlFor="contacto-mensaje" className="fw-bold" style={{ color: '#23201D' }}>
                         Mensaje
                     </Form.Label>
                     <Form.Control

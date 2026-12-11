@@ -8,29 +8,20 @@ function Header({ carritoCount = 0, usuario = null, onLogout }) {
     const esAdmin = !usuario?.rol || usuario.rol.toUpperCase() === 'ADMIN';
 
     return (
-        <header className="sticky-top shadow-sm pet-header">
-            <Navbar expand="lg" variant="dark" className="py-2">
+        <header className="sticky-top pet-header">
+            <div className="pet-announcement">
+                Envío gratis en todo Chile · Productos 100 % ecológicos y responsables para tu mascota
+            </div>
+            <Navbar expand="lg" variant="light" className="py-2">
                 <Container>
-                    <Navbar.Brand as={Link} to="/" className="text-decoration-none">
-                        <h1
-                            style={{
-                                color: '#FFE082',
-                                margin: 0,
-                                fontSize: '1.65rem',
-                                fontWeight: 800,
-                                letterSpacing: '-0.02em',
-                            }}
-                        >
-                            PetStore 🐾
-                        </h1>
-                        <p style={{ fontSize: '0.8rem', margin: 0, color: 'rgba(255,255,255,0.85)' }}>
-                            Tu tienda de productos ecológicos para mascotas
-                        </p>
+                    <Navbar.Brand as={Link} to="/" className="text-decoration-none me-lg-4">
+                        <h1 className="pet-brand-title">PetStore 🐾</h1>
+                        <p className="pet-brand-sub">Natural Pet Essentials</p>
                     </Navbar.Brand>
 
                     <Navbar.Toggle aria-controls="petstore-navbar-nav" />
-                    <Navbar.Collapse id="petstore-navbar-nav" className="justify-content-end">
-                        <Nav className="align-items-lg-center gap-1 gap-lg-2 mt-2 mt-lg-0">
+                    <Navbar.Collapse id="petstore-navbar-nav">
+                        <Nav className="me-auto align-items-lg-center gap-1 mt-2 mt-lg-0">
                             <Nav.Link
                                 as={Link}
                                 to="/"
@@ -45,7 +36,9 @@ function Header({ carritoCount = 0, usuario = null, onLogout }) {
                             >
                                 Contacto
                             </Nav.Link>
+                        </Nav>
 
+                        <Nav className="align-items-lg-center gap-2 mt-2 mt-lg-0">
                             <NavDropdown
                                 id="petstore-cuenta-dropdown"
                                 align="end"
@@ -89,7 +82,7 @@ function Header({ carritoCount = 0, usuario = null, onLogout }) {
                                 )}
                             </NavDropdown>
 
-                            <Nav.Item className="d-flex align-items-center ms-lg-2 my-2 my-lg-0">
+                            <Nav.Item className="d-flex align-items-center my-2 my-lg-0">
                                 <Link to="/carrito" className="pet-cart-pill">
                                     🛒 Carrito ({carritoCount})
                                 </Link>

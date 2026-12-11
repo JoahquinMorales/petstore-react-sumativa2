@@ -249,7 +249,7 @@ function AdminPage() {
 
     return (
         <Container className="my-5">
-            <h2 className="mb-1" style={{ color: '#2D5A27', fontWeight: 800 }}>
+            <h2 className="mb-1" style={{ color: '#23201D', fontWeight: 800 }}>
                 Panel de Administración (CRUD de Productos)
             </h2>
             <p className="text-muted mb-4">
@@ -261,7 +261,7 @@ function AdminPage() {
                     <Card className="pet-kpi-card">
                         <Card.Body className="py-3 px-4">
                             <span className="text-muted small fw-semibold">Total de productos</span>
-                            <div className="fs-3 fw-bold" style={{ color: '#2D5A27' }}>
+                            <div className="fs-3 fw-bold" style={{ color: '#23201D' }}>
                                 {productos.length}
                             </div>
                         </Card.Body>
@@ -271,7 +271,7 @@ function AdminPage() {
                     <Card className="pet-kpi-card">
                         <Card.Body className="py-3 px-4">
                             <span className="text-muted small fw-semibold">Categorías activas</span>
-                            <div className="fs-3 fw-bold" style={{ color: '#2D5A27' }}>
+                            <div className="fs-3 fw-bold" style={{ color: '#23201D' }}>
                                 {totalCategorias}
                             </div>
                         </Card.Body>
@@ -281,7 +281,7 @@ function AdminPage() {
                     <Card className="pet-kpi-card">
                         <Card.Body className="py-3 px-4">
                             <span className="text-muted small fw-semibold">Unidades en stock</span>
-                            <div className="fs-3 fw-bold" style={{ color: '#2D5A27' }}>
+                            <div className="fs-3 fw-bold" style={{ color: '#23201D' }}>
                                 {stockTotal}
                             </div>
                         </Card.Body>
@@ -309,7 +309,7 @@ function AdminPage() {
                 <Col xs={12} lg={4}>
                     <Card className="pet-surface-card">
                         <Card.Body className="p-4">
-                            <h4 className="mb-3" style={{ color: '#2D5A27', fontWeight: 800 }}>
+                            <h4 className="mb-3" style={{ color: '#23201D', fontWeight: 800 }}>
                                 {editandoId !== null ? 'Editar Producto' : 'Nuevo Producto'}
                             </h4>
 

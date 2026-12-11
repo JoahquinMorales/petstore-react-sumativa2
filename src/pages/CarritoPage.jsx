@@ -27,7 +27,7 @@ function CarritoPage({
 
     return (
         <Container className="my-5">
-            <h2 className="mb-4" style={{ color: '#2D5A27', fontWeight: 'bold' }}>
+            <h2 className="mb-4" style={{ color: '#23201D', fontWeight: 800 }}>
                 🛒 Tu Carrito de Compras
             </h2>
 
@@ -82,7 +82,7 @@ function CarritoPage({
                                                             <Link
                                                                 to={`/producto/${item.id}`}
                                                                 className="fw-semibold text-decoration-none"
-                                                                style={{ color: '#2D5A27' }}
+                                                                style={{ color: '#23201D' }}
                                                             >
                                                                 {item.nombre}
                                                             </Link>
@@ -142,9 +142,9 @@ function CarritoPage({
                     </Col>
 
                     <Col xs={12} lg={4}>
-                        <Card className="pet-surface-card">
+                        <Card className="pet-surface-card pet-fade-up">
                             <Card.Body className="p-4">
-                                <h4 className="mb-3" style={{ color: '#2D5A27', fontWeight: 800 }}>
+                                <h4 className="mb-3" style={{ color: '#23201D', fontWeight: 800 }}>
                                     Resumen de compra
                                 </h4>
                                 <div className="d-flex justify-content-between mb-2">
@@ -153,12 +153,12 @@ function CarritoPage({
                                         ${subtotal.toLocaleString('es-CL')}
                                     </span>
                                 </div>
-                                <div className="d-flex justify-content-between mb-3 text-success">
+                                <div className="d-flex justify-content-between mb-3 fw-semibold" style={{ color: '#4A5D4E' }}>
                                     <span>Envío:</span>
                                     <span>Gratis</span>
                                 </div>
                                 <hr />
-                                <div className="d-flex justify-content-between fs-5 fw-bold mb-4" style={{ color: '#2D5A27' }}>
+                                <div className="d-flex justify-content-between fs-5 fw-bold mb-4" style={{ color: '#23201D' }}>
                                     <span>Total:</span>
                                     <span data-testid="carrito-total">
                                         ${total.toLocaleString('es-CL')}
@@ -167,7 +167,7 @@ function CarritoPage({
 
                                 <div className="d-grid gap-2">
                                     <Button
-                                        className="pet-btn-primary py-2"
+                                        className="pet-btn-accent py-2"
                                         onClick={handleFinalizarCompra}
                                     >
                                         Finalizar compra

@@ -85,13 +85,17 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                 </Button>
             </div>
 
-            <Card className="pet-surface-card">
+            <Card className="pet-surface-card pet-fade-up">
                 <Card.Body className="p-4 p-md-5">
                     <Row className="align-items-center g-4">
                         <Col xs={12} md={5} className="text-center">
                             <div
                                 className="rounded-4 p-4 d-flex align-items-center justify-content-center"
-                                style={{ backgroundColor: '#EDF4EC', minHeight: '300px' }}
+                                style={{
+                                    backgroundColor: '#E2DBD0',
+                                    minHeight: '310px',
+                                    border: '1px solid #D7CFC3',
+                                }}
                             >
                                 <img
                                     src={producto.imagen}
@@ -107,12 +111,17 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                                 <Badge
                                     bg="light"
                                     text="dark"
-                                    className="border rounded-pill px-3 py-2 mb-3 fw-semibold"
+                                    className="rounded-pill px-3 py-2 mb-3 fw-semibold"
+                                    style={{
+                                        backgroundColor: '#E1E7E2',
+                                        color: '#37473A',
+                                        border: '1px solid #C8D3CA',
+                                    }}
                                 >
                                     {producto.categoria}
                                 </Badge>
                             )}
-                            <h2 style={{ color: '#1F2D1E', fontWeight: 800 }}>
+                            <h2 style={{ color: '#23201D', fontWeight: 800 }}>
                                 {producto.nombre}
                             </h2>
                             <p className="text-muted mt-3">
@@ -120,12 +129,12 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                                     'Producto ecológico seleccionado especialmente para el bienestar de tu mascota.'}
                             </p>
 
-                            <p className="fs-2 fw-bold my-3" style={{ color: '#2D5A27' }}>
+                            <p className="fs-2 fw-bold my-3" style={{ color: '#37473A' }}>
                                 ${Number(producto.precio).toLocaleString('es-CL')}
                             </p>
 
                             {producto.stock !== undefined && (
-                                <p className="small text-success fw-semibold">
+                                <p className="small fw-semibold" style={{ color: '#4A5D4E' }}>
                                     Stock disponible: {producto.stock} unidades
                                 </p>
                             )}
@@ -133,7 +142,7 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                             <div className="d-flex gap-3 flex-wrap mt-4">
                                 <Button
                                     size="lg"
-                                    className="pet-btn-primary px-4"
+                                    className="pet-btn-accent px-4"
                                     onClick={() => onAgregarAlCarrito(producto)}
                                 >
                                     Agregar al carrito
@@ -141,9 +150,8 @@ function DetalleProductoPage({ onAgregarAlCarrito }) {
                                 <Button
                                     as={Link}
                                     to="/carrito"
-                                    variant="outline-success"
                                     size="lg"
-                                    className="fw-semibold rounded-3"
+                                    className="pet-btn-outline px-4"
                                 >
                                     Ir al carrito
                                 </Button>

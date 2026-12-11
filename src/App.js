@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { Toast, ToastContainer } from 'react-bootstrap';
+import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
+import { Container, Row, Col, Toast, ToastContainer } from 'react-bootstrap';
 import Header from './components/Header';
 import RutaProtegida from './components/RutaProtegida';
 import CatalogoPage from './pages/CatalogoPage';
@@ -108,7 +108,6 @@ export function AppContent() {
     return (
         <div
             style={{
-                backgroundColor: '#F7F9F5',
                 minHeight: '100vh',
                 display: 'flex',
                 flexDirection: 'column',
@@ -129,10 +128,9 @@ export function AppContent() {
                     onClose={() => setNotificacion('')}
                     delay={2500}
                     autohide
-                    bg="success"
                     className="pet-toast text-white"
                 >
-                    <Toast.Header closeButton className="fw-semibold text-success">
+                    <Toast.Header closeButton className="fw-semibold" style={{ color: '#23201D' }}>
                         <strong className="me-auto">🐾 PetStore</strong>
                         <small>Ahora</small>
                     </Toast.Header>
@@ -179,13 +177,31 @@ export function AppContent() {
                 </Routes>
             </main>
 
-            <footer className="pet-footer">
-                <p className="mb-1 fw-semibold" style={{ color: '#FFE082' }}>
-                    PetStore 🐾 — Productos Ecológicos para Mascotas
-                </p>
-                <p className="mb-0 small">
-                    Hecho por: Benjamín Herrera, Joahquin Morales, Sergio Moya, Oswalys Carmona
-                </p>
+            <footer className="pet-footer text-start">
+                <Container>
+                    <Row className="g-4 align-items-center">
+                        <Col xs={12} md={5}>
+                            <h5 className="fw-bold mb-1" style={{ color: '#F7F4EF' }}>
+                                PetStore 🐾
+                            </h5>
+                            <p className="small mb-0" style={{ color: '#B8AFA2' }}>
+                                Productos ecológicos y bienestar natural para mascotas.
+                            </p>
+                        </Col>
+                        <Col xs={12} md={3}>
+                            <div className="d-flex flex-wrap gap-3">
+                                <Link to="/" className="pet-footer-link">Catálogo</Link>
+                                <Link to="/contacto" className="pet-footer-link">Contacto</Link>
+                                <Link to="/carrito" className="pet-footer-link">Carrito</Link>
+                            </div>
+                        </Col>
+                        <Col xs={12} md={4} className="text-md-end">
+                            <p className="mb-0 small" style={{ color: '#B8AFA2' }}>
+                                Hecho por: Benjamín Herrera, Joahquin Morales, Sergio Moya, Oswalys Carmona
+                            </p>
+                        </Col>
+                    </Row>
+                </Container>
             </footer>
         </div>
     );

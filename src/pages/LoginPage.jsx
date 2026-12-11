@@ -83,13 +83,16 @@ function LoginPage({ onLogin }) {
 
     return (
         <Container className="my-5" style={{ maxWidth: '460px' }}>
-            <Card className="pet-surface-card">
+            <Card className="pet-surface-card pet-fade-up">
                 <Card.Body className="p-4 p-md-5">
-                    <div className="text-center mb-3">
-                        <span className="badge rounded-pill bg-success-subtle text-success px-3 py-2 mb-2">
+                    <div className="text-center mb-4">
+                        <span
+                            className="badge rounded-pill px-3 py-2 mb-2 fw-semibold"
+                            style={{ backgroundColor: '#E1E7E2', color: '#37473A' }}
+                        >
                             🔐 Acceso seguro
                         </span>
-                        <h2 className="mb-1" style={{ color: '#2D5A27', fontWeight: 800 }}>
+                        <h2 className="mb-1" style={{ color: '#23201D', fontWeight: 800 }}>
                             Iniciar Sesión
                         </h2>
                         <p className="text-muted small mb-0">
@@ -105,7 +108,7 @@ function LoginPage({ onLogin }) {
 
                     <Form noValidate onSubmit={handleSubmit}>
                         <Form.Group className="mb-3">
-                            <Form.Label htmlFor="login-email" className="fw-bold" style={{ color: '#2D5A27' }}>
+                            <Form.Label htmlFor="login-email" className="fw-bold" style={{ color: '#23201D' }}>
                                 Correo electrónico
                             </Form.Label>
                             <Form.Control
@@ -122,7 +125,7 @@ function LoginPage({ onLogin }) {
                         </Form.Group>
 
                         <Form.Group className="mb-4">
-                            <Form.Label htmlFor="login-password" className="fw-bold" style={{ color: '#2D5A27' }}>
+                            <Form.Label htmlFor="login-password" className="fw-bold" style={{ color: '#23201D' }}>
                                 Contraseña
                             </Form.Label>
                             <Form.Control
@@ -149,8 +152,7 @@ function LoginPage({ onLogin }) {
 
                             <Button
                                 type="button"
-                                variant="outline-warning"
-                                className="text-dark fw-semibold rounded-3"
+                                className="pet-btn-outline py-2"
                                 onClick={handleAccesoDemo}
                             >
                                 Acceso de prueba (Modo Demo)
