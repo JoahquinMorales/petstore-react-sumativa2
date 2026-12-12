@@ -6,6 +6,7 @@
 #>
 
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 $RootDir = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $OutDir = Join-Path $RootDir "entregables_zip"

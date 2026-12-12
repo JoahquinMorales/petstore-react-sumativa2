@@ -71,8 +71,31 @@ function LoginPage({ onLogin }) {
         }
     };
 
-    // Acceso demo para pruebas sin backend Spring Boot encendido
-    const handleAccesoDemo = () => {
+    // Acceso rápido: si el backend está encendido obtiene un token real de ADMIN; si está apagado usa modo local
+    const handleAccesoDemo = async () => {
+        setErrorServidor('');
+        setEnviando(true);
+        try {
+            const data = await loginUsuario({
+                email: 'admin@petstore.cl',
+                password: 'admin123',
+            });
+            const token = data?.token || data?.accessToken;
+            if (token) {
+                const usuarioData = data?.usuario || {
+                    email: data?.email || 'admin@petstore.cl',
+                    nombre: data?.nombre || 'Administrador PetStore',
+                    rol: data?.rol || 'ADMIN',
+                };
+                guardarSesionYRedirigir(usuarioData, token);
+                return;
+            }
+        } catch {
+            // Si el backend no responde, entra con sesión demo local
+        } finally {
+            setEnviando(false);
+        }
+
         const usuarioDemo = {
             email: 'admin@petstore.cl',
             nombre: 'Admin Demo',

@@ -2,6 +2,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "PetstoreBackendApplication",
+            "request": "launch",
+            "mainClass": "com.petstore.backend.PetstoreBackendApplication",
+            "projectName": "petstore-backend"
+        },
+        {
+            "type": "java",
             "name": "Spring Boot-PetstoreBackendApplication<com.petstore-petstore-backend>",
             "request": "launch",
             "cwd": "${workspaceFolder}",
